@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1a0e0a" />
+    <meta name="description" content="Venus Sweepers: Staub fegen, Tank füllen, verkaufen. Kleines 2D-Spiel im Browser." />
+    <title>Venus Sweepers</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="/VSW/assets/main-qS0gZeZ_.js"></script>
+    <link rel="modulepreload" crossorigin href="/VSW/assets/modulepreload-polyfill-B5Qt9EMX.js">
+    <link rel="stylesheet" crossorigin href="/VSW/assets/main-B8N38vVz.css">
+  </head>
+  <body>
+    <canvas id="field" aria-label="Venus-Plateau mit fünf aneinanderliegenden Regionen"></canvas>
+    <div class="haze" aria-hidden="true"></div>
+
+    <div id="hud" class="hud" hidden>
+      <div class="side">
+        <section class="sector glass">
+          <p class="sector-name">Sektor Venus</p>
+          <div class="sector-clean">
+            <strong id="clean-label">0 %</strong>
+            <span>sauber</span>
+          </div>
+          <div class="bar"><i id="clean-fill"></i></div>
+          <div class="region-row">
+            <span id="region-name">Atla Regio</span>
+            <b id="region-label">0 % sauber</b>
+          </div>
+          <div class="bar thin"><i id="region-fill"></i></div>
+          <p class="ride" id="ride">Kehrer</p>
+        </section>
+
+        <div class="map glass" aria-hidden="true">
+          <canvas id="minimap"></canvas>
+        </div>
+      </div>
+
+      <div class="purse glass">
+        <span class="dot" aria-hidden="true"></span>
+        <strong id="coins">0</strong>
+        <span>Münzen</span>
+      </div>
+
+      <div class="bottom">
+        <div class="dock">
+          <div class="tank glass">
+            <div class="tank-head"><span>Staub im Tank</span><strong id="tank-label">0 / 40</strong></div>
+            <div class="vial"><i id="tank-fill"></i></div>
+          </div>
+          <button id="sell" class="sell glass" type="button" disabled>
+            <span>Verkaufen</span>
+            <small id="sell-note">Sammle Staub</small>
+          </button>
+          <button id="garage-open" class="sell glass" type="button" disabled>
+            <span>Garage</span>
+            <small id="garage-note">Tor nicht in Reichweite</small>
+          </button>
+        </div>
+
+        <div class="upgrades">
+          <button class="upgrade glass" data-up="brush" type="button">
+            <span class="u-name">Breitere Düse</span>
+            <strong class="u-cost">80</strong>
+            <span class="pips"></span>
+          </button>
+          <button class="upgrade glass" data-up="tank" type="button">
+            <span class="u-name">Größerer Tank</span>
+            <strong class="u-cost">60</strong>
+            <span class="pips"></span>
+          </button>
+          <button class="upgrade glass" data-up="boots" type="button">
+            <span class="u-name">Schnellere Stiefel</span>
+            <strong class="u-cost">90</strong>
+            <span class="pips"></span>
+          </button>
+          <button class="upgrade glass" data-up="drones" type="button">
+            <span class="u-name">Saugdrohnen</span>
+            <strong class="u-cost">240</strong>
+            <span class="pips"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <p class="hint" id="hint" hidden>
+      Ziehen oder WASD: fahren und saugen · E: verkaufen · F: Fahrzeug · G: Garage · Shift: Turbo · Esc: Pause
+    </p>
+    <div id="toast" class="toast glass" aria-live="polite"></div>
+
+    <section id="intro" class="overlay">
+      <div class="card glass">
+        <h1>Venus<br /><span>Sweepers</span></h1>
+        <p class="lede">
+          Fünf Regionen liegen aneinander, jede mit eigenem Sand. Der Saugstrahl läuft nach vorn,
+          während du fährst: zieh eine Bahn, bring den Tank zur Verkaufszentrale und kauf dir in
+          der Garage ein größeres Gerät.
+        </p>
+        <button id="start" class="start" type="button">Sektor übernehmen</button>
+        <p class="controls">
+          Ziehen oder WASD zum Fahren, <kbd>E</kbd> verkauft, <kbd>G</kbd> öffnet die Garage,
+          <kbd>Esc</kbd> pausiert.
+        </p>
+        <p class="fine">Abteilung für Venuspflege · Sektor Venus, fünf Regionen</p>
+      </div>
+    </section>
+
+    <section id="garage" class="overlay" hidden>
+      <div class="card glass">
+        <h2>Garage</h2>
+        <p class="lede">
+          Jedes Gerät hat eine eigene Bahn und ein eigenes Tempo. Gekauft wird mit Münzen aus dem
+          Staub.
+        </p>
+        <div class="veh-list" id="veh-list"></div>
+        <div class="veh-upgrades" id="veh-upgrades"></div>
+        <div class="pause-actions">
+          <button id="garage-close" class="ghost" type="button">Zurück aufs Feld</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="pause" class="overlay" hidden>
+      <div class="card glass">
+        <h2>Pause</h2>
+        <p class="lede">Der Staub wartet. Nimm dir Zeit.</p>
+        <div class="pause-actions">
+          <button id="resume" class="start" type="button">Weiterfegen</button>
+          <button id="restart" class="ghost" type="button">Neuer Sektor</button>
+        </div>
+      </div>
+    </section>
+
+  </body>
+</html>

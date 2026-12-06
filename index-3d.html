@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#150e0b" />
+    <meta name="description" content="Venus Sweepers: 3D-Cleaning- und Rohrbau-Spiel auf der Venus." />
+    <title>Venus Sweepers</title>
+    <script type="module" crossorigin src="/VSW/assets/legacy-D8PuyPnT.js"></script>
+    <link rel="modulepreload" crossorigin href="/VSW/assets/modulepreload-polyfill-B5Qt9EMX.js">
+    <link rel="stylesheet" crossorigin href="/VSW/assets/legacy-841-BIaY.css">
+  </head>
+  <body>
+    <canvas id="scene" aria-label="Venus-Plateau mit Hexfeldern"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <div id="boot" class="boot"><p>Venus wird vorbereitet …</p></div>
+
+    <div id="gate" class="gate" hidden>
+      <div class="gate-card">
+        <h1>Diese Venus braucht WebGL2</h1>
+        <p>
+          Der Browser kann die 3D-Fläche nicht zeichnen. Meist hilft ein aktueller Chrome, Firefox,
+          Safari oder Edge – oder die Hardwarebeschleunigung in den Einstellungen.
+        </p>
+        <a class="primary" href="https://get.webgl.org/webgl2/" target="_blank" rel="noreferrer">
+          WebGL2 prüfen
+        </a>
+      </div>
+    </div>
+
+    <!-- HUD ------------------------------------------------------------ -->
+    <div id="app" class="app" hidden>
+      <header class="hud-top">
+        <div class="brand">
+          <span class="brand-mark">◈</span>
+          <div>
+            <h1>Venus Sweepers</h1>
+            <p>Sektor <strong id="sector-name">Atla Regio</strong> · <span id="sector-note"></span></p>
+          </div>
+        </div>
+
+        <div class="readout">
+          <div class="coins">
+            <span id="coins">0</span>
+            <small>Münzen</small>
+          </div>
+          <div class="tank">
+            <div class="tank-head"><span>Staub im Tank</span><span id="tank-label">0 / 40</span></div>
+            <div class="tank-bar"><i id="tank-fill"></i></div>
+          </div>
+        </div>
+
+        <nav class="hud-actions">
+          <button type="button" data-panel="upgrades">Terminal</button>
+          <button type="button" data-panel="sectors">Sektoren</button>
+          <button type="button" data-panel="board">Rangliste</button>
+          <button type="button" data-panel="account" id="account-btn">Anmelden</button>
+          <button type="button" id="pause-btn" class="icon" title="Pause (Esc)">❚❚</button>
+        </nav>
+      </header>
+
+      <button type="button" id="dock-btn" class="dock" hidden>Verkaufen <kbd>E</kbd></button>
+
+      <p class="hint" id="hint">
+        Ziehen: fegen · Rechts ziehen: Kamera · Rad: Zoom · WASD: laufen · B: Baumenü · Tab: Karte ·
+        F: VM-X · Esc: Pause
+      </p>
+
+      <div id="turbo" class="turbo" hidden>
+        <div class="turbo-head"><span>VM-X</span><span id="speed">0 km/h</span></div>
+        <div class="turbo-bar"><i id="turbo-fill"></i></div>
+      </div>
+
+      <div id="fps" class="fps" hidden>60 fps</div>
+
+      <div id="buildbar" class="buildbar" hidden>
+        <button type="button" class="build-card" data-build="pipe">
+          <span class="build-icon">⌐</span>
+          <strong>Rohr</strong>
+          <small>Klick = Wegpunkt<br />Rechtsklick = fertig</small>
+        </button>
+        <button type="button" class="build-card" data-build="extractor">
+          <span class="build-icon">⛏</span>
+          <strong>Sammler</strong>
+          <small>fegt im Umkreis<br />und fördert Staub</small>
+        </button>
+        <button type="button" class="build-card" data-build="buffer">
+          <span class="build-icon">▣</span>
+          <strong>Puffer</strong>
+          <small>mehr Durchsatz<br />im Rohrnetz</small>
+        </button>
+        <button type="button" id="build-done" class="build-close">Fertig</button>
+      </div>
+
+      <div id="tooltip" class="tooltip" hidden></div>
+
+      <section id="panel" class="panel" hidden>
+        <div class="panel-head">
+          <h2 id="panel-title">Terminal</h2>
+          <button type="button" id="panel-close" class="panel-close" aria-label="Schließen">×</button>
+        </div>
+        <div id="panel-body" class="panel-body"></div>
+      </section>
+
+      <div id="toasts" class="toasts" aria-live="polite"></div>
+
+      <div id="modal" class="modal" hidden>
+        <div class="modal-card">
+          <h2 id="modal-title"></h2>
+          <p id="modal-text"></p>
+          <div class="modal-actions">
+            <button type="button" id="modal-yes" class="primary">Weiter</button>
+            <button type="button" id="modal-no" class="ghost">Später</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hauptmenü ----------------------------------------------------- -->
+    <section id="menu" class="screen menu">
+      <div class="menu-glow" aria-hidden="true"></div>
+      <div class="menu-inner">
+        <p class="eyebrow">Abteilung für Venuspflege · Genehmigung 03/12</p>
+        <h1>Venus <span>Sweepers</span></h1>
+        <p class="lede">
+          Staub fegen, Rohre legen, VM-X fahren. Die Venus wird Stück für Stück sauber – und du
+          verdienst daran.
+        </p>
+
+        <div class="menu-actions">
+          <button type="button" id="btn-continue" class="menu-btn primary">
+            <span>Weiterspielen</span>
+            <small id="continue-note">Noch kein Spielstand</small>
+          </button>
+          <button type="button" id="btn-new" class="menu-btn">
+            <span>Neues Spiel</span>
+            <small>Neue Genehmigung, leerer Tank</small>
+          </button>
+          <button type="button" id="btn-menu-settings" class="menu-btn">
+            <span>Einstellungen</span>
+            <small>Grafik, Auflösung, Steuerung</small>
+          </button>
+          <a id="btn-menu-signin" class="menu-btn" href="/auth/freebuff/signin?returnTo=/">
+            <span>Anmelden</span>
+            <small>Spielstand auf dem Server</small>
+          </a>
+        </div>
+
+        <footer class="menu-foot">
+          <span id="menu-user">Gastmodus · lokal gespeichert</span>
+          <span>v2.0 · Physik: cannon-es · Site: Freebuff</span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- Ladebildschirm ------------------------------------------------ -->
+    <section id="loading" class="screen loading" hidden>
+      <div class="loading-card">
+        <p class="eyebrow">Venus wird vorbereitet</p>
+        <h2 id="loading-title">Atla Regio</h2>
+        <div class="loading-bar"><i id="loading-fill"></i></div>
+        <p id="loading-status" class="loading-status">Gelände wird modelliert …</p>
+        <button type="button" id="btn-loading-cancel" class="ghost">Abbrechen</button>
+      </div>
+    </section>
+
+    <!-- Pause --------------------------------------------------------- -->
+    <section id="pause" class="screen pause" hidden>
+      <div class="pause-card">
+        <p class="eyebrow">Pause</p>
+        <h2 id="pause-title">Venus Sweepers</h2>
+        <div class="pause-actions">
+          <button type="button" id="btn-resume" class="primary">Weiterspielen</button>
+          <button type="button" id="btn-pause-settings">Einstellungen</button>
+          <button type="button" id="btn-pause-map">Karte <kbd>Tab</kbd></button>
+          <button type="button" id="btn-pause-menu">Hauptmenü</button>
+        </div>
+        <p class="fine" id="pause-stats"></p>
+      </div>
+    </section>
+
+    <!-- Einstellungen ------------------------------------------------- -->
+    <section id="settings" class="screen settings" hidden>
+      <div class="settings-card">
+        <header class="settings-head">
+          <h2>Einstellungen</h2>
+          <button type="button" id="btn-settings-close" class="panel-close" aria-label="Schließen">×</button>
+        </header>
+        <div id="settings-grid" class="settings-grid"></div>
+        <p class="fine">Änderungen gelten sofort und bleiben in diesem Browser gespeichert.</p>
+      </div>
+    </section>
+
+    <!-- Karte --------------------------------------------------------- -->
+    <section id="map" class="screen map" hidden>
+      <div class="map-card">
+        <header class="settings-head">
+          <h2>Sektorkarte · <span id="map-sector">Atla Regio</span></h2>
+          <button type="button" id="btn-map-close" class="panel-close" aria-label="Schließen">×</button>
+        </header>
+        <canvas id="map-canvas" width="780" height="640"></canvas>
+        <div class="map-legend">
+          <span><i class="dot player"></i>Du</span>
+          <span><i class="dot vehicle"></i>VM-X</span>
+          <span><i class="dot hq"></i>Zentrale</span>
+          <span><i class="dot sales"></i>Verkauf</span>
+          <span><i class="dot garage"></i>Garage</span>
+          <span><i class="legend-line"></i>Rohrnetz</span>
+        </div>
+      </div>
+    </section>
+
+  </body>
+</html>
