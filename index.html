@@ -12,24 +12,12 @@
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="/VSW/assets/main-ukThQzon.js"></script>
+    <script type="module" crossorigin src="/VSW/assets/main-F1chb0TB.js"></script>
     <link rel="modulepreload" crossorigin href="/VSW/assets/modulepreload-polyfill-B5Qt9EMX.js">
     <link rel="stylesheet" crossorigin href="/VSW/assets/main-CpPAtyiR.css">
   </head>
   <body>
     <canvas id="field" aria-label="Venus-Plateau mit sechs aneinanderliegenden Regionen"></canvas>
-    <div id="compass" class="compass" hidden>
-      <div class="compass-item" data-target="garage">
-        <span class="compass-arrow">➤</span>
-        <span class="compass-label">Garage</span>
-        <span class="compass-dist" data-dist="garage">—</span>
-      </div>
-      <div class="compass-item" data-target="terminal">
-        <span class="compass-arrow">➤</span>
-        <span class="compass-label">Terminal</span>
-        <span class="compass-dist" data-dist="terminal">—</span>
-      </div>
-    </div>
     <div class="haze" aria-hidden="true"></div>
 
     <div id="hud" class="hud" hidden>
@@ -41,11 +29,7 @@
           <span class="compass-dir">S</span>
         </div>
         <div class="waypoints">
-          <div class="wp"><span class="wp-icon"> dome </span><span class="wp-label">Verkaufszentrale</span><span class="wp-dist">14 m</span></div>
-          <div class="wp"><span class="wp-icon"> tower </span><span class="wp-label">VM-2-Dock</span><span class="wp-dist">1.981 m</span></div>
-          <div class="wp"><span class="wp-icon"> dock </span><span class="wp-label">VM-2-Dock</span><span class="wp-dist">3.342 m</span></div>
-          <div class="wp"><span class="wp-label">Verkaufszentrale</span><span class="wp-dist">4.872 m</span></div>
-          <div class="wp"><span class="wp-label">Ernteturm</span><span class="wp-dist">81 m</span></div>
+          <div class="wp"><span class="wp-label">Verkaufszentrale</span><span class="wp-dist">14 m</span></div>
           <div class="wp"><span class="wp-label">Garage</span><span class="wp-dist">2.107 m</span></div>
         </div>
       </div>
@@ -58,10 +42,6 @@
             <small>SOL 28</small>
             <strong>05:12</strong>
           </div>
-        </div>
-        <div class="special">
-          <span class="special-text">WIRBEL BEREIT:</span>
-          <kbd>V</kbd>
         </div>
       </div>
 
@@ -77,7 +57,6 @@
             <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
           </div>
         </div>
-        <div class="warning">Gestoppte Maschinen: 3</div>
       </div>
 
       <!-- 4. Middle left: key bindings -->
@@ -112,23 +91,23 @@
         <div class="equip-line">
           <span>Pistolensauger</span>
           <span class="equip-icon">☀</span>
-          <span>Strahlungsfilter: 0 %</span>
+          <span id="rad-label">Strahlungsfilter: 0 %</span>
         </div>
       </div>
 
       <!-- 6. Bottom center & right: hotbar, actions, currency -->
       <div class="hud-bot-center">
-        <div class="hotbar">
-          <div class="slot">1 <i class="tool"></i></div>
-          <div class="slot">2 <i class="tool"></i></div>
-          <div class="slot">3 <i class="tool"></i></div>
-          <div class="slot active">4 <i class="tool"></i></div>
-          <div class="slot">5 <i class="tool"></i></div>
-          <div class="slot">6 <i class="tool"></i></div>
-          <div class="slot">7 <i class="tool"></i></div>
-          <div class="slot">8 <i class="tool"></i></div>
-          <div class="slot">9 <i class="tool"></i></div>
-          <div class="slot">0 <i class="tool"></i></div>
+        <div class="hotbar" id="hotbar">
+          <div class="slot active" data-slot="0">1 <i class="tool"></i></div>
+          <div class="slot" data-slot="1">2 <i class="tool"></i></div>
+          <div class="slot" data-slot="2">3 <i class="tool"></i></div>
+          <div class="slot locked" data-slot="3">4 <i class="tool"></i></div>
+          <div class="slot locked" data-slot="4">5 <i class="tool"></i></div>
+          <div class="slot locked" data-slot="5">6 <i class="tool"></i></div>
+          <div class="slot locked" data-slot="6">7 <i class="tool"></i></div>
+          <div class="slot locked" data-slot="7">8 <i class="tool"></i></div>
+          <div class="slot locked" data-slot="8">9 <i class="tool"></i></div>
+          <div class="slot locked" data-slot="9">0 <i class="tool"></i></div>
         </div>
         <div class="actions">
           <span><kbd>LMT</kbd> Saugen</span>
@@ -166,6 +145,10 @@
         <button id="garage-open" class="sell glass" type="button" disabled>
           <span>Garage</span>
           <small id="garage-note">Tor nicht in Reichweite</small>
+        </button>
+        <button id="trade-open" class="sell glass" type="button" disabled>
+          <span>Handelsterminal</span>
+          <small id="trade-note">Nicht in Reichweite</small>
         </button>
         <div class="upgrades">
           <button class="upgrade glass" data-up="brush" type="button">
@@ -253,6 +236,30 @@
         <div class="veh-upgrades" id="veh-upgrades"></div>
         <div class="pause-actions">
           <button id="garage-close" class="ghost" type="button">Zurück aufs Feld</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="trade" class="overlay" hidden>
+      <div class="card glass trade-card">
+        <h2>Handelsterminal</h2>
+        <p class="lede">Kaufe Upgrades, Ausrüstung und reise schnell zu besuchten Außenposten.</p>
+        <div class="trade-tabs" id="trade-tabs">
+          <button class="trade-tab active" data-tab="werkzeuge">Werkzeuge</button>
+          <button class="trade-tab" data-tab="tanks">Tanks</button>
+          <button class="trade-tab" data-tab="reinigung">Reinigung</button>
+          <button class="trade-tab" data-tab="anzug">Anzug</button>
+          <button class="trade-tab" data-tab="logistik">Logistik</button>
+          <button class="trade-tab" data-tab="wirtschaft">Wirtschaft</button>
+          <button class="trade-tab" data-tab="ausruestung">Ausrüstung</button>
+        </div>
+        <div class="trade-content" id="trade-content"></div>
+        <div class="trade-map">
+          <h3>Planetenkarte</h3>
+          <div id="trade-outposts" class="outpost-list"></div>
+        </div>
+        <div class="pause-actions">
+          <button id="trade-close" class="ghost" type="button">Zurück aufs Feld</button>
         </div>
       </div>
     </section>
