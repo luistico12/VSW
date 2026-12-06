@@ -12,9 +12,9 @@
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="/VSW/assets/main-BYF3ynrz.js"></script>
+    <script type="module" crossorigin src="/VSW/assets/main-BY9PG9ss.js"></script>
     <link rel="modulepreload" crossorigin href="/VSW/assets/modulepreload-polyfill-B5Qt9EMX.js">
-    <link rel="stylesheet" crossorigin href="/VSW/assets/main-B8N38vVz.css">
+    <link rel="stylesheet" crossorigin href="/VSW/assets/main-CNfT-phF.css">
   </head>
   <body>
     <canvas id="field" aria-label="Venus-Plateau mit sechs aneinanderliegenden Regionen"></canvas>
@@ -95,19 +95,47 @@
     <div id="toast" class="toast glass" aria-live="polite"></div>
 
     <section id="intro" class="overlay">
-      <div class="card glass">
-        <h1>Venus<br /><span>Sweepers</span></h1>
+      <div class="card glass menu-card">
+        <p class="eyebrow">Abteilung für Venuspflege · Genehmigung 03/12</p>
+        <h1>Venus <span>Sweepers</span></h1>
         <p class="lede">
-          Sechs Regionen liegen aneinander, jede mit eigenem Sand. Der Saugstrahl läuft nach vorn,
-          während du fährst: zieh eine Bahn, bring den Tank zur Verkaufszentrale und kauf dir in
-          der Garage ein größeres Gerät.
+          Staub fegen, Rohre legen, VM-X fahren. Die Venus wird Stück für Stück sauber – und du
+          verdienst daran.
         </p>
-        <button id="start" class="start" type="button">Sektor übernehmen</button>
-        <p class="controls">
-          Ziehen oder WASD zum Fahren, <kbd>E</kbd> verkauft, <kbd>G</kbd> öffnet die Garage,
-          <kbd>Esc</kbd> pausiert.
-        </p>
-        <p class="fine">Abteilung für Venuspflege · Sektor Venus, sechs Regionen</p>
+        <div class="menu-actions">
+          <button id="start" class="menu-btn primary" type="button">
+            <span>Neues Spiel</span>
+            <small>Neue Genehmigung, leerer Tank</small>
+          </button>
+          <button id="news-open" class="menu-btn" type="button">
+            <span>News</span>
+            <small>Neuigkeiten und Updates</small>
+          </button>
+          <button id="menu-howto" class="menu-btn" type="button">
+            <span>Steuerung</span>
+            <small>Tasten und Bedienung</small>
+          </button>
+        </div>
+        <footer class="menu-foot">
+          <span>Gastmodus · lokal gespeichert</span>
+          <span>alpha-v.1.0.0 · Site: Freebuff</span>
+        </footer>
+      </div>
+    </section>
+
+    <section id="news" class="overlay" hidden>
+      <div class="card glass">
+        <h2>News</h2>
+        <p class="lede">alpha-v.1.0.0 – Erste spielbare Version.</p>
+        <ul class="news-list">
+          <li>Sechs Regionen mit je ~36.000 Hexfeldern.</li>
+          <li>Saugstrahl statt Kreis, Fahrzeuge in der Garage.</li>
+          <li>Karte (Tab) und Baumenü (B).</li>
+          <li>Upgrades: Düse, Tank, Stiefel, Drohnen, VM-X Motor/Turbo.</li>
+        </ul>
+        <div class="pause-actions">
+          <button id="news-close" class="ghost" type="button">Zurück</button>
+        </div>
       </div>
     </section>
 
