@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#1a0e0a" />
+    <meta name="theme-color" content="#0a0e1a" />
     <meta name="description" content="Venus Sweepers: Staub fegen, Tank füllen, verkaufen. Kleines 2D-Spiel im Browser." />
     <title>Venus Sweepers</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -12,9 +12,9 @@
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="/VSW/assets/main-DdSjSP39.js"></script>
+    <script type="module" crossorigin src="/VSW/assets/main-ukThQzon.js"></script>
     <link rel="modulepreload" crossorigin href="/VSW/assets/modulepreload-polyfill-B5Qt9EMX.js">
-    <link rel="stylesheet" crossorigin href="/VSW/assets/main-dscCfTnV.css">
+    <link rel="stylesheet" crossorigin href="/VSW/assets/main-CpPAtyiR.css">
   </head>
   <body>
     <canvas id="field" aria-label="Venus-Plateau mit sechs aneinanderliegenden Regionen"></canvas>
@@ -33,49 +33,140 @@
     <div class="haze" aria-hidden="true"></div>
 
     <div id="hud" class="hud" hidden>
-      <div class="side">
-        <section class="sector glass">
-          <p class="sector-name">Sektor Venus</p>
-          <div class="sector-clean">
-            <strong id="clean-label">0 %</strong>
-            <span>sauber</span>
-          </div>
-          <div class="bar"><i id="clean-fill"></i></div>
-          <div class="region-row">
-            <span id="region-name">Atla Regio</span>
-            <b id="region-label">0 % sauber</b>
-          </div>
-          <div class="bar thin"><i id="region-fill"></i></div>
-          <p class="ride" id="ride">Kehrer</p>
-        </section>
-
-        <div class="map glass" aria-hidden="true">
-          <canvas id="minimap"></canvas>
+      <!-- 1. Top center: compass & waypoints -->
+      <div class="hud-top-center">
+        <div class="compass-line">
+          <span class="compass-dir">N</span>
+          <span class="compass-dir">O</span>
+          <span class="compass-dir">S</span>
+        </div>
+        <div class="waypoints">
+          <div class="wp"><span class="wp-icon"> dome </span><span class="wp-label">Verkaufszentrale</span><span class="wp-dist">14 m</span></div>
+          <div class="wp"><span class="wp-icon"> tower </span><span class="wp-label">VM-2-Dock</span><span class="wp-dist">1.981 m</span></div>
+          <div class="wp"><span class="wp-icon"> dock </span><span class="wp-label">VM-2-Dock</span><span class="wp-dist">3.342 m</span></div>
+          <div class="wp"><span class="wp-label">Verkaufszentrale</span><span class="wp-dist">4.872 m</span></div>
+          <div class="wp"><span class="wp-label">Ernteturm</span><span class="wp-dist">81 m</span></div>
+          <div class="wp"><span class="wp-label">Garage</span><span class="wp-dist">2.107 m</span></div>
         </div>
       </div>
 
-      <div class="purse glass">
-        <span class="dot" aria-hidden="true"></span>
-        <strong id="coins">0</strong>
-        <span>Münzen</span>
+      <!-- 2. Top left: time & special ability -->
+      <div class="hud-top-left">
+        <div class="time-block">
+          <span class="sun-icon">☀</span>
+          <div class="time-text">
+            <small>SOL 28</small>
+            <strong>05:12</strong>
+          </div>
+        </div>
+        <div class="special">
+          <span class="special-text">WIRBEL BEREIT:</span>
+          <kbd>V</kbd>
+        </div>
       </div>
 
-      <div class="bottom">
-        <div class="dock">
-          <div class="tank glass">
-            <div class="tank-head"><span>Staub im Tank</span><strong id="tank-label">0 / 40</strong></div>
-            <div class="vial"><i id="tank-fill"></i></div>
-          </div>
-          <button id="sell" class="sell glass" type="button" disabled>
-            <span>Verkaufen</span>
-            <small id="sell-note">Sammle Staub</small>
-          </button>
-          <button id="garage-open" class="sell glass" type="button" disabled>
-            <span>Garage</span>
-            <small id="garage-note">Tor nicht in Reichweite</small>
-          </button>
+      <!-- 3. Top right: progress, health, warning -->
+      <div class="hud-top-right">
+        <div class="progress-block">
+          <div>Sektoren <b>222.758 / 222.758</b></div>
+          <div>Acidalia: eingenommen (<b>36.962 / 36.962</b> Sektoren)</div>
         </div>
+        <div class="health-bar">
+          <span class="heart">♥</span>
+          <div class="health-pips">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+        </div>
+        <div class="warning">Gestoppte Maschinen: 3</div>
+      </div>
 
+      <!-- 4. Middle left: key bindings -->
+      <div class="hud-mid-left">
+        <ul class="keybinds">
+          <li><kbd>H</kbd> Feldhandbuch</li>
+          <li><kbd>Tab</kbd> Crew</li>
+          <li><kbd>M</kbd> Karte</li>
+          <li><kbd>N</kbd> Lampe</li>
+          <li><kbd>B</kbd> Stiefel</li>
+          <li><kbd>V</kbd> Wirbel</li>
+          <li><kbd>Q</kbd> Hammer</li>
+          <li><kbd>T</kbd> Lichtstift</li>
+          <li><kbd>J</kbd> Erfolge</li>
+          <li><kbd>Enter</kbd> Chat</li>
+          <li><kbd>Y</kbd> Funk</li>
+        </ul>
+      </div>
+
+      <!-- 5. Bottom left: weight radial gauge -->
+      <div class="hud-bot-left">
+        <div class="radial-gauge">
+          <svg viewBox="0 0 120 120" class="gauge-svg">
+            <path d="M20,100 A80,80 0 0,1 100,20" class="gauge-track" />
+            <path d="M20,100 A80,80 0 0,1 100,20" class="gauge-fill" />
+          </svg>
+          <span class="gauge-marker">›</span>
+        </div>
+        <div class="weight-text">
+          <strong>0,0</strong><span> / 46,4 kg</span>
+        </div>
+        <div class="equip-line">
+          <span>Pistolensauger</span>
+          <span class="equip-icon">☀</span>
+          <span>Strahlungsfilter: 0 %</span>
+        </div>
+      </div>
+
+      <!-- 6. Bottom center & right: hotbar, actions, currency -->
+      <div class="hud-bot-center">
+        <div class="hotbar">
+          <div class="slot">1 <i class="tool"></i></div>
+          <div class="slot">2 <i class="tool"></i></div>
+          <div class="slot">3 <i class="tool"></i></div>
+          <div class="slot active">4 <i class="tool"></i></div>
+          <div class="slot">5 <i class="tool"></i></div>
+          <div class="slot">6 <i class="tool"></i></div>
+          <div class="slot">7 <i class="tool"></i></div>
+          <div class="slot">8 <i class="tool"></i></div>
+          <div class="slot">9 <i class="tool"></i></div>
+          <div class="slot">0 <i class="tool"></i></div>
+        </div>
+        <div class="actions">
+          <span><kbd>LMT</kbd> Saugen</span>
+          <span><kbd>E</kbd> Benutzen</span>
+        </div>
+      </div>
+
+      <div class="hud-bot-right">
+        <div class="currency">
+          <span class="coin-icon">●</span>
+          <strong id="coins">0</strong>
+          <span>cr</span>
+        </div>
+      </div>
+
+      <canvas id="minimap" width="200" height="80" hidden></canvas>
+      <!-- Functional elements kept for game logic -->
+      <div class="hud-hidden-els" hidden>
+        <strong id="clean-label">0 %</strong>
+        <i id="clean-fill"></i>
+        <span id="region-name">Atla Regio</span>
+        <b id="region-label">0 % sauber</b>
+        <i id="region-fill"></i>
+        <p id="ride">Kehrer</p>
+      </div>
+      <div class="hud-functional">
+        <div class="tank glass">
+          <div class="tank-head"><span>Staub im Tank</span><strong id="tank-label">0 / 40</strong></div>
+          <div class="vial"><i id="tank-fill"></i></div>
+        </div>
+        <button id="sell" class="sell glass" type="button" disabled>
+          <span>Verkaufen</span>
+          <small id="sell-note">Sammle Staub</small>
+        </button>
+        <button id="garage-open" class="sell glass" type="button" disabled>
+          <span>Garage</span>
+          <small id="garage-note">Tor nicht in Reichweite</small>
+        </button>
         <div class="upgrades">
           <button class="upgrade glass" data-up="brush" type="button">
             <span class="u-name">Breitere Düse</span>
@@ -111,7 +202,7 @@
         <p class="eyebrow">Abteilung für Venuspflege · Genehmigung 03/12</p>
         <h1>Venus <span>Sweepers</span></h1>
         <p class="lede">
-          Staub fegen, Rohre legen, VM-X fahren. Die Venus wird Stück für Stück sauber – und du
+          Staub fegen, Tank füllen, verkaufen. Die Venus wird Stück für Stück sauber – und du
           verdienst daran.
         </p>
         <div class="menu-actions">
