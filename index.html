@@ -12,7 +12,7 @@
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="/VSW/assets/main-glparI7g.js"></script>
+    <script type="module" crossorigin src="/VSW/assets/main-BYF3ynrz.js"></script>
     <link rel="modulepreload" crossorigin href="/VSW/assets/modulepreload-polyfill-B5Qt9EMX.js">
     <link rel="stylesheet" crossorigin href="/VSW/assets/main-B8N38vVz.css">
   </head>
@@ -90,7 +90,7 @@
     </div>
 
     <p class="hint" id="hint" hidden>
-      Ziehen oder WASD: fahren und saugen · E: verkaufen · F: Fahrzeug · G: Garage · Shift: Turbo · Esc: Pause
+      Ziehen oder WASD: fahren und saugen · E: verkaufen · F: Fahrzeug · G: Garage · B: Bauen · Tab: Karte · Shift: Turbo · Esc: Pause
     </p>
     <div id="toast" class="toast glass" aria-live="polite"></div>
 
@@ -133,6 +133,28 @@
         <div class="pause-actions">
           <button id="resume" class="start" type="button">Weiterfegen</button>
           <button id="restart" class="ghost" type="button">Neuer Sektor</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="map" class="overlay" hidden>
+      <div class="card glass">
+        <h2>Sektorkarte</h2>
+        <p class="lede">Sechs Regionen, eine nach der anderen. Gelber Punkt = du.</p>
+        <canvas id="map-canvas" width="760" height="240"></canvas>
+        <div class="pause-actions">
+          <button id="map-close" class="ghost" type="button">Zurück aufs Feld</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="build" class="overlay" hidden>
+      <div class="card glass">
+        <h2>Baumenü</h2>
+        <p class="lede">Wähle ein Bauteil, dann Rechtsklick setzt es in die Welt.</p>
+        <div class="veh-list" id="build-list"></div>
+        <div class="pause-actions">
+          <button id="build-close" class="ghost" type="button">Zurück aufs Feld</button>
         </div>
       </div>
     </section>
