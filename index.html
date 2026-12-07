@@ -12,55 +12,63 @@
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="/VSW/assets/main-C7O3Qna_.js"></script>
+    <script type="module" crossorigin src="/VSW/assets/game.js?v=2"></script>
     <link rel="modulepreload" crossorigin href="/VSW/assets/modulepreload-polyfill-B5Qt9EMX.js">
-    <link rel="stylesheet" crossorigin href="/VSW/assets/main-DD9C1z4b.css">
+    <link rel="stylesheet" crossorigin href="/VSW/assets/game.css?v=2">
   </head>
   <body>
     <canvas id="field" aria-label="Venus-Plateau mit sechs aneinanderliegenden Regionen"></canvas>
     <div class="haze" aria-hidden="true"></div>
 
     <div id="hud" class="hud" hidden>
-      <!-- 1. Top center: compass & waypoints -->
-      <div class="hud-top-center">
-        <div class="compass-line">
-          <span class="compass-dir">N</span>
-          <span class="compass-dir">O</span>
-          <span class="compass-dir">S</span>
-        </div>
-        <div class="waypoints">
-          <div class="wp"><span class="wp-label">Verkaufszentrale</span><span class="wp-dist">14 m</span></div>
-          <div class="wp"><span class="wp-label">Garage</span><span class="wp-dist">2.107 m</span></div>
-        </div>
-      </div>
-
-      <!-- 2. Top left: time & special ability -->
-      <div class="hud-top-left">
-        <div class="time-block">
-          <span class="sun-icon">☀</span>
-          <div class="time-text">
-            <small>SOL 28</small>
-            <strong>05:12</strong>
+      <!-- Obere Leiste: links Zeit, Mitte Kompass + Wegpunkte, rechts Fortschritt -->
+      <header class="hud-top">
+        <div class="hud-top-left">
+          <div class="time-block">
+            <span class="sun-icon" aria-hidden="true">☀</span>
+            <div class="time-text">
+              <small id="sol-label">SOL 1</small>
+              <strong id="clock">06:00</strong>
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- 3. Top right: progress, health, warning -->
-      <div class="hud-top-right">
-        <div class="progress-block">
-          <div>Sektoren <b>222.758 / 222.758</b></div>
-          <div>Acidalia: eingenommen (<b>36.962 / 36.962</b> Sektoren)</div>
-        </div>
-        <div class="health-bar">
-          <span class="heart">♥</span>
-          <div class="health-pips">
-            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        <div class="hud-top-center">
+          <div class="compass-line" aria-hidden="true">
+            <span class="compass-dir">N</span>
+            <span class="compass-dir">O</span>
+            <span class="compass-dir">S</span>
+          </div>
+          <div class="waypoints">
+            <div class="wp">
+              <span class="wp-arrow" id="wp-sell-arrow" aria-hidden="true">➤</span>
+              <span class="wp-label">Verkaufszentrale</span>
+              <span class="wp-dist" id="wp-sell-dist">–</span>
+            </div>
+            <div class="wp">
+              <span class="wp-arrow" id="wp-garage-arrow" aria-hidden="true">➤</span>
+              <span class="wp-label">Garage</span>
+              <span class="wp-dist" id="wp-garage-dist">–</span>
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- 4. Middle left: key bindings -->
-      <div class="hud-mid-left">
+        <div class="hud-top-right">
+          <div class="progress-block">
+            <div>Sektoren <b id="sectors-label">0 / 0</b></div>
+            <div><span id="region-line">Atla Regio</span>: <b id="region-line-pct">0 % sauber</b></div>
+          </div>
+          <div class="health-bar" aria-hidden="true">
+            <span class="heart">♥</span>
+            <div class="health-pips">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Linke Spalte: Tastenbelegung -->
+      <aside class="hud-mid-left">
         <ul class="keybinds">
           <li><kbd>H</kbd> Feldhandbuch</li>
           <li><kbd>Tab</kbd> Crew</li>
@@ -73,57 +81,56 @@
           <li><kbd>Enter</kbd> Chat</li>
           <li><kbd>Y</kbd> Funk</li>
         </ul>
-      </div>
+      </aside>
 
-      <!-- 5. Bottom left: weight radial gauge -->
-      <div class="hud-bot-left">
-        <div class="radial-gauge">
-          <svg viewBox="0 0 120 120" class="gauge-svg">
-            <path d="M20,100 A80,80 0 0,1 100,20" class="gauge-track" />
-            <path d="M20,100 A80,80 0 0,1 100,20" class="gauge-fill" />
-          </svg>
-          <span class="gauge-marker">›</span>
+      <!-- Untere Leiste: links Tank/Strahlung, Mitte Hotbar, rechts Münzen -->
+      <footer class="hud-bottom">
+        <div class="hud-bot-left">
+          <div class="radial-gauge">
+            <svg viewBox="0 0 100 100" class="gauge-svg" aria-hidden="true">
+              <circle cx="50" cy="50" r="40" class="gauge-track" />
+              <circle cx="50" cy="50" r="40" class="gauge-fill" id="tank-fill" />
+            </svg>
+            <span class="gauge-pct" id="gauge-pct">0 %</span>
+          </div>
+          <div class="status-text">
+            <div class="weight-text">
+              <strong id="tank-label">0,0</strong><span id="tank-cap"> / 40,0 kg</span>
+            </div>
+            <div class="equip-line"><span id="device-name">Pistolensauger</span></div>
+            <div class="rad" id="rad">
+              <span id="rad-label">Strahlungsfilter: 0 %</span>
+              <i class="rad-bar"><b id="rad-fill"></b></i>
+            </div>
+          </div>
         </div>
-        <div class="weight-text">
-          <strong>0,0</strong><span> / 46,4 kg</span>
-        </div>
-        <div class="equip-line">
-          <span>Pistolensauger</span>
-          <span class="equip-icon">☀</span>
-          <span id="rad-label">Strahlungsfilter: 0 %</span>
-        </div>
-      </div>
 
-      <!-- 6. Bottom center & right: hotbar, actions, currency -->
-      <div class="hud-bot-center">
-        <div class="hotbar" id="hotbar">
-          <div class="slot active" data-slot="0">1 <i class="tool"></i></div>
-          <div class="slot" data-slot="1">2 <i class="tool"></i></div>
-          <div class="slot" data-slot="2">3 <i class="tool"></i></div>
-          <div class="slot locked" data-slot="3">4 <i class="tool"></i></div>
-          <div class="slot locked" data-slot="4">5 <i class="tool"></i></div>
-          <div class="slot locked" data-slot="5">6 <i class="tool"></i></div>
-          <div class="slot locked" data-slot="6">7 <i class="tool"></i></div>
-          <div class="slot locked" data-slot="7">8 <i class="tool"></i></div>
-          <div class="slot locked" data-slot="8">9 <i class="tool"></i></div>
-          <div class="slot locked" data-slot="9">0 <i class="tool"></i></div>
+        <div class="hud-bot-center">
+          <div id="prompt" class="prompt" hidden>
+            <kbd>E</kbd> <span id="prompt-text"></span>
+          </div>
+          <button id="sell" class="sell-btn" type="button" hidden>
+            <span>Verkaufen</span>
+            <small id="sell-note">Sammle Staub</small>
+          </button>
+          <div class="hotbar" id="hotbar" role="toolbar" aria-label="Hotbar"></div>
+          <div class="actions">
+            <span><kbd>LMT</kbd> Saugen</span>
+            <span><kbd>E</kbd> Benutzen</span>
+          </div>
         </div>
-        <div class="actions">
-          <span><kbd>LMT</kbd> Saugen</span>
-          <span><kbd>E</kbd> Benutzen</span>
-        </div>
-      </div>
 
-      <div class="hud-bot-right">
-        <div class="currency">
-          <span class="coin-icon">●</span>
-          <strong id="coins">0</strong>
-          <span>cr</span>
+        <div class="hud-bot-right">
+          <div class="currency">
+            <span class="coin-icon" aria-hidden="true">●</span>
+            <strong id="coins">0</strong>
+            <span>cr</span>
+          </div>
         </div>
-      </div>
+      </footer>
 
       <canvas id="minimap" width="200" height="80" hidden></canvas>
-      <!-- Functional elements kept for game logic -->
+      <!-- Elemente, die die Spiellogik weiterhin beschreibt -->
       <div class="hud-hidden-els" hidden>
         <strong id="clean-label">0 %</strong>
         <i id="clean-fill"></i>
@@ -132,74 +139,61 @@
         <i id="region-fill"></i>
         <p id="ride">Kehrer</p>
       </div>
-      <div class="hud-functional">
-        <div class="tank glass" hidden>
-          <div class="tank-head"><span>Staub im Tank</span><strong id="tank-label">0 / 40</strong></div>
-          <div class="vial"><i id="tank-fill"></i></div>
+    </div>
+
+    <!-- Touch-Steuerung (nur auf Touch-Geräten sichtbar) -->
+    <div id="touch-controls" class="touch-controls">
+      <div class="quick-menu" id="quick-menu">
+        <button data-action="map" aria-label="Karte">
+          <svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14"/></svg>
+        </button>
+        <button data-action="handbook" aria-label="Feldhandbuch">
+          <svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z M5 17a3 3 0 013-3h11"/></svg>
+        </button>
+        <button data-action="crew" aria-label="Crew">
+          <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 19c0-3.5 2.7-6 6-6s6 2.5 6 6 M15 14c3 0 6 1.8 6 5"/></svg>
+        </button>
+        <button data-action="lamp" aria-label="Lampe">
+          <svg viewBox="0 0 24 24"><path d="M9 18h6 M10 21h4 M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/></svg>
+        </button>
+        <button data-action="hammer" aria-label="Hammer">
+          <svg viewBox="0 0 24 24"><path d="M14 4l6 6-3 3-6-6z M12 9L4 17l3 3 8-8"/></svg>
+        </button>
+        <button data-action="lightpen" aria-label="Lichtstift">
+          <svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z M14 7l3 3"/></svg>
+        </button>
+        <button data-action="chat" aria-label="Chat">
+          <svg viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>
+        </button>
+        <button data-action="radio" aria-label="Funk">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="2"/><path d="M12 15v6 M7.5 8.5a6.4 6.4 0 000 9 M16.5 8.5a6.4 6.4 0 010 9 M4.5 5.5a10.5 10.5 0 000 15 M19.5 5.5a10.5 10.5 0 010 15"/></svg>
+        </button>
+      </div>
+
+      <div class="touch-left">
+        <div class="weight-compact" id="weight-compact">0,0 / 40,0 kg</div>
+        <div class="joystick" id="joystick">
+          <div class="joystick-base"></div>
+          <div class="joystick-knob" id="joystick-knob"></div>
         </div>
-        <button id="sell" class="sell glass" type="button" disabled>
-          <span>Verkaufen</span>
-          <small id="sell-note">Sammle Staub</small>
+      </div>
+
+      <div class="touch-actions">
+        <button class="touch-btn main" id="touch-suck" type="button" aria-label="Saugen">
+          <svg viewBox="0 0 24 24"><path d="M4 9h9l5-3v12l-5-3H4z M20 9v6"/></svg>
+          <span>Saugen</span>
         </button>
-        <button id="garage-open" class="sell glass" type="button" disabled>
-          <span>Garage</span>
-          <small id="garage-note">Tor nicht in Reichweite</small>
+        <button class="touch-btn use" id="touch-use" type="button" aria-label="Benutzen">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 8v5 M12 16v.5"/></svg>
+          <span>Benutzen</span>
         </button>
-        <button id="trade-open" class="sell glass" type="button" disabled>
-          <span>Handelsterminal</span>
-          <small id="trade-note">Nicht in Reichweite</small>
+        <button class="touch-btn jump" id="touch-jump" type="button" aria-label="Stiefel">
+          <svg viewBox="0 0 24 24"><path d="M8 4v9l-4 3v4h14v-3l-4-1V4z"/></svg>
+          <span>Stiefel</span>
         </button>
-        <div class="upgrades">
-          <button class="upgrade glass" data-up="brush" type="button">
-            <span class="u-name">Breitere Düse</span>
-            <strong class="u-cost">80</strong>
-            <span class="pips"></span>
-          </button>
-          <button class="upgrade glass" data-up="tank" type="button">
-            <span class="u-name">Größerer Tank</span>
-            <strong class="u-cost">60</strong>
-            <span class="pips"></span>
-          </button>
-          <button class="upgrade glass" data-up="boots" type="button">
-            <span class="u-name">Schnellere Stiefel</span>
-            <strong class="u-cost">90</strong>
-            <span class="pips"></span>
-          </button>
-          <button class="upgrade glass" data-up="drones" type="button">
-            <span class="u-name">Saugdrohnen</span>
-            <strong class="u-cost">240</strong>
-            <span class="pips"></span>
-          </button>
-        </div>
       </div>
     </div>
 
-    <div id="touch-controls" class="touch-controls">
-      <div class="quick-menu" id="quick-menu">
-        <button data-action="map">🗺</button>
-        <button data-action="handbook">📖</button>
-        <button data-action="crew">👥</button>
-        <button data-action="lamp">💡</button>
-        <button data-action="hammer">🔨</button>
-        <button data-action="lightpen">✏</button>
-        <button data-action="chat">💬</button>
-        <button data-action="radio">📡</button>
-      </div>
-      <div class="joystick" id="joystick">
-        <div class="joystick-base"></div>
-        <div class="joystick-knob" id="joystick-knob"></div>
-      </div>
-      <div class="weight-compact" id="weight-compact">0,0 / 46,4 kg</div>
-      <div class="touch-actions">
-        <button class="touch-btn main" id="touch-suck">Saugen</button>
-        <button class="touch-btn" id="touch-use">Benutzen</button>
-        <button class="touch-btn" id="touch-jump">Stiefel</button>
-        <button class="touch-btn special" id="touch-whirl">Wirbel</button>
-      </div>
-    </div>
-    <p class="hint" id="hint" hidden>
-      Ziehen oder WASD: fahren und saugen · E: verkaufen · F: Fahrzeug · G: Garage · B: Bauen · Tab: Karte · Shift: Turbo · Esc: Pause
-    </p>
     <div id="toast" class="toast glass" aria-live="polite"></div>
 
     <section id="intro" class="overlay">
@@ -226,7 +220,7 @@
         </div>
         <footer class="menu-foot">
           <span>Gastmodus · lokal gespeichert</span>
-          <span>alpha-v.1.0.0 · Site: Freebuff</span>
+          <span>alpha-v.1.1.0 · Site: Freebuff</span>
         </footer>
       </div>
     </section>
@@ -234,12 +228,13 @@
     <section id="news" class="overlay" hidden>
       <div class="card glass">
         <h2>News</h2>
-        <p class="lede">alpha-v.1.0.0 – Erste spielbare Version.</p>
+        <p class="lede">alpha-v.1.1.0 – Neue Oberfläche.</p>
         <ul class="news-list">
-          <li>Sechs Regionen mit je ~36.000 Hexfeldern.</li>
-          <li>Saugstrahl statt Kreis, Fahrzeuge in der Garage.</li>
-          <li>Karte (Tab) und Baumenü (B).</li>
-          <li>Upgrades: Düse, Tank, Stiefel, Drohnen, VM-X Motor/Turbo.</li>
+          <li>Neue HUD-Leiste: Verkaufszentrale und Garage oben, Tank und Strahlung unten links.</li>
+          <li>Verkaufsterminal mit Tabs für alle Upgrades.</li>
+          <li>Handelsaußenposten als betretbares Gebäude mit Planetenkarte und Schnellreise.</li>
+          <li>Hotbar mit mehreren Saugern, bedienbar per Tasten 1–0, Mausrad und Antippen.</li>
+          <li>Touch-Steuerung mit Joystick, Aktionsbuttons und Kamera-Ziehen.</li>
         </ul>
         <div class="pause-actions">
           <button id="news-close" class="ghost" type="button">Zurück</button>
@@ -262,26 +257,53 @@
       </div>
     </section>
 
+    <!-- Verkaufsterminal: Upgrades kaufen -->
     <section id="trade" class="overlay" hidden>
-      <div class="card glass trade-card">
-        <h2>Handelsterminal</h2>
-        <p class="lede">Kaufe Upgrades, Ausrüstung und reise schnell zu besuchten Außenposten.</p>
-        <div class="trade-tabs" id="trade-tabs">
-          <button class="trade-tab active" data-tab="werkzeuge">Werkzeuge</button>
-          <button class="trade-tab" data-tab="tanks">Tanks</button>
-          <button class="trade-tab" data-tab="reinigung">Reinigung</button>
-          <button class="trade-tab" data-tab="anzug">Anzug</button>
-          <button class="trade-tab" data-tab="logistik">Logistik</button>
-          <button class="trade-tab" data-tab="wirtschaft">Wirtschaft</button>
-          <button class="trade-tab" data-tab="ausruestung">Ausrüstung</button>
+      <div class="card dark-card trade-card">
+        <div class="trade-head">
+          <div>
+            <p class="eyebrow">Verkaufszentrale</p>
+            <h2>Verkaufsterminal</h2>
+          </div>
+          <div class="trade-coins"><span class="coin-icon" aria-hidden="true">●</span> <b id="trade-coins">0</b> cr</div>
         </div>
+        <button id="trade-sell" class="sell-row" type="button">
+          <span>Staub verkaufen</span>
+          <small id="trade-sell-note">Tank leer</small>
+        </button>
+        <div class="trade-tabs" id="trade-tabs"></div>
         <div class="trade-content" id="trade-content"></div>
-        <div class="trade-map">
-          <h3>Planetenkarte</h3>
-          <div id="trade-outposts" class="outpost-list"></div>
-        </div>
         <div class="pause-actions">
           <button id="trade-close" class="ghost" type="button">Zurück aufs Feld</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Handelsaußenposten: betretbares Gebäude -->
+    <section id="outpost" class="overlay" hidden>
+      <div class="card dark-card outpost-card">
+        <div class="trade-head">
+          <div>
+            <p class="eyebrow">Handelsaußenposten</p>
+            <h2 id="outpost-name">Außenposten</h2>
+          </div>
+          <div class="trade-coins"><span class="coin-icon" aria-hidden="true">●</span> <b id="outpost-coins">0</b> cr</div>
+        </div>
+        <div class="outpost-grid">
+          <div class="outpost-col">
+            <h3>Planetenkarte</h3>
+            <canvas id="planet-canvas" width="720" height="300" aria-label="Planetenkarte"></canvas>
+            <div class="travel-panel" id="travel-panel"></div>
+          </div>
+          <div class="outpost-col">
+            <div class="decon" id="decon"></div>
+            <h3>Handelswaren</h3>
+            <div class="trade-tabs" id="post-tabs"></div>
+            <div class="trade-content" id="post-content"></div>
+          </div>
+        </div>
+        <div class="pause-actions">
+          <button id="outpost-close" class="ghost" type="button">Gebäude verlassen</button>
         </div>
       </div>
     </section>
