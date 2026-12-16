@@ -1,0 +1,43 @@
+name: Publish site build
+
+on:
+  push:
+    paths:
+      - .github/workflows/publish-site.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Remove old build
+        run: |
+          git rm -q --ignore-unmatch assets/main-B9_KZZ3V.js
+
+      - name: Download new build
+        run: |
+          set -euo pipefail
+          BASE="https://venus-sweepers-npo5fv-preview.freebuff.site"
+          for file in index.html index-2d.html favicon.svg assets/main-DeQYLduz.js assets/main-YiMPdQQD.css assets/classic-CqKQYJZp.js assets/classic-B9hIAbbp.css assets/modulepreload-polyfill-B5Qt9EMX.js; do
+            curl --fail --silent --show-error --location --retry 3 --retry-delay 2 "$BASE/$file" --output "$file"
+          done
+          ls -l index.html index-2d.html favicon.svg assets
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to publish."
+            exit 0
+          fi
+          git commit -m "Update 3D build for GitHub Pages"
+          git push
