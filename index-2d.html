@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#150d0a" />
+    <meta name="description" content="Venus Sweepers: Staub fegen, Tank füllen, verkaufen. Kleines 2D-Spiel im Browser." />
+    <title>Venus Sweepers · 2D</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="./assets/classic-CqKQYJZp.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-B5Qt9EMX.js">
+    <link rel="stylesheet" crossorigin href="./assets/classic-B9hIAbbp.css">
+  </head>
+  <body>
+    <canvas id="field" aria-label="Venus-Plateau mit sechs aneinanderliegenden Regionen"></canvas>
+    <div class="haze" aria-hidden="true"></div>
+
+    <div id="hud" class="hud" hidden>
+      <section class="hud-sol" aria-label="Sol und Ortszeit">
+        <span class="sol-sun" aria-hidden="true"></span>
+        <div class="sol-copy"><small id="sol-label">SOL 28</small><strong id="clock-label">05:12</strong></div>
+      </section>
+
+      <section class="hud-compass" aria-label="Zielrichtung">
+        <div class="compass-strip" aria-hidden="true">
+          <span class="compass-ticks"></span>
+          <span class="cardinal n">N</span>
+          <span class="cardinal o">O</span>
+          <span class="cardinal w">W</span>
+        </div>
+        <div class="compass-waypoints">
+          <div class="waypoint">
+            <span class="wp-icon" aria-hidden="true">▣</span>
+            <div class="wp-copy"><small id="wp-target">Verkaufszentrale</small><strong id="wp-dist">0 m</strong></div>
+            <span class="wp-state" id="wp-state">In Reichweite</span>
+          </div>
+          <div class="waypoint" id="wp-garage">
+            <span class="wp-icon" aria-hidden="true">⌂</span>
+            <div class="wp-copy"><small>Garage</small><strong id="wp-garage-dist">nicht gebaut</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <button id="pause-open" class="hud-pause" type="button" aria-label="Pause"><i></i><i></i></button>
+
+      <section class="hud-sector" aria-label="Sektor-Fortschritt">
+        <p class="label">Sektor</p>
+        <h2 id="region-name">Atla Regio</h2>
+        <p class="sector-clean"><strong id="clean-label">0 %</strong><span>sauber</span></p>
+        <div class="bar"><i id="clean-fill"></i></div>
+        <p class="sector-meta"><span id="region-label">0 % sauber</span></p>
+        <div class="bar thin"><i id="region-fill"></i></div>
+      </section>
+
+      <ul class="hud-keys" id="hint" hidden>
+        <li><kbd>WASD</kbd><span>Laufen &amp; saugen</span></li>
+        <li><kbd>E</kbd><span>Verkaufen</span></li>
+        <li><kbd>G</kbd><span>Garage</span></li>
+        <li><kbd>Tab</kbd><span>Karte</span></li>
+        <li><kbd>B</kbd><span>Bauen</span></li>
+        <li><kbd>F</kbd><span>Gefährt</span></li>
+        <li><kbd>Shift</kbd><span>Turbo</span></li>
+        <li><kbd>Esc</kbd><span>Pause</span></li>
+      </ul>
+
+      <section class="hud-tank" aria-label="Staub im Tank">
+        <div class="tank-head"><span>Staub</span><strong id="tank-label">0 / 40</strong></div>
+        <div class="vial"><i id="tank-fill"></i></div>
+        <p class="equip"><span id="ride">Kehrer</span><span class="sep" aria-hidden="true"></span><span>Filter <b id="rad-label">0 %</b></span></p>
+      </section>
+
+      <div class="hud-slots">
+        <div class="slot-row">
+          <button id="sell" class="slot primary" type="button" disabled>
+            <span class="slot-icon" aria-hidden="true">◎</span>
+            <strong>Verkaufen</strong>
+            <small id="sell-note">Sammle Staub</small>
+            <kbd>E</kbd>
+          </button>
+          <button id="trade-open" class="slot" type="button" disabled>
+            <span class="slot-icon" aria-hidden="true">▤</span>
+            <strong>Terminal</strong>
+            <small id="trade-note">Nicht in Reichweite</small>
+          </button>
+          <button id="garage-open" class="slot" type="button" disabled>
+            <span class="slot-icon" aria-hidden="true">⌂</span>
+            <strong>Garage</strong>
+            <small id="garage-note">Nicht gebaut</small>
+            <kbd>G</kbd>
+          </button>
+        </div>
+        <p class="slot-hints"><kbd>LMT</kbd> Saugen <kbd>E</kbd> Benutzen</p>
+      </div>
+
+      <div class="hud-coins" aria-label="Münzen">
+        <span class="coin" aria-hidden="true"></span>
+        <strong id="coins">0.00</strong>
+        <span>cr</span>
+      </div>
+
+      <div id="placement" class="placement" hidden>
+        <strong>Garage platzieren</strong>
+        <span>Klick aufs Feld · Esc bricht ab</span>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" aria-live="polite"></div>
+
+    <!-- Hauptmenü ------------------------------------------------------- -->
+    <section id="intro" class="overlay">
+      <div class="menu">
+        <header class="menu-head">
+          <p class="eyebrow">Abteilung für Venuspflege · Genehmigung 03/12</p>
+          <h1 class="wordmark">Venus <em>Sweepers</em></h1>
+          <p class="lede">
+            Staub fegen, Tank füllen, verkaufen. Sechs Regionen warten darauf, von dir
+            wieder in Form gebracht zu werden.
+          </p>
+        </header>
+
+        <nav class="menu-nav" aria-label="Hauptmenü">
+          <button id="continue" class="menu-item lead" type="button">
+            <span class="menu-key">01</span>
+            <span class="menu-copy"><strong>Weiterspielen</strong><small id="continue-note">Kein Spielstand</small></span>
+            <span class="menu-go" aria-hidden="true">→</span>
+          </button>
+          <button id="start" class="menu-item" type="button">
+            <span class="menu-key">02</span>
+            <span class="menu-copy"><strong>Neues Spiel</strong><small>Neue Genehmigung, leerer Tank</small></span>
+            <span class="menu-go" aria-hidden="true">→</span>
+          </button>
+          <button id="settings-open" class="menu-item" type="button">
+            <span class="menu-key">03</span>
+            <span class="menu-copy"><strong>Einstellungen</strong><small>Sound, Bewegung, HUD</small></span>
+            <span class="menu-go" aria-hidden="true">→</span>
+          </button>
+          <button id="menu-howto" class="menu-item" type="button">
+            <span class="menu-key">04</span>
+            <span class="menu-copy"><strong>Steuerung</strong><small>Tasten und Bedienung</small></span>
+            <span class="menu-go" aria-hidden="true">→</span>
+          </button>
+          <button id="news-open" class="menu-item" type="button">
+            <span class="menu-key">05</span>
+            <span class="menu-copy"><strong>News</strong><small>Neuigkeiten und Updates</small></span>
+            <span class="menu-go" aria-hidden="true">→</span>
+          </button>
+        </nav>
+
+        <aside class="menu-stats panel" aria-label="Spielstand">
+          <p class="label">Spielstand</p>
+          <dl>
+            <div><dt>Münzen</dt><dd id="menu-coins">0</dd></div>
+            <div><dt>Gefegt</dt><dd id="menu-clean">0 %</dd></div>
+            <div><dt>Gefährt</dt><dd id="menu-vehicle">Kehrer</dd></div>
+            <div><dt>Sektor</dt><dd id="menu-region">Atla Regio</dd></div>
+          </dl>
+          <p class="menu-note">Gespeichert wird automatisch in diesem Browser.</p>
+        </aside>
+
+        <footer class="menu-foot">
+          <span>Gastmodus · lokal gespeichert</span>
+          <span>alpha v1.0.0</span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- News ------------------------------------------------------------ -->
+    <section id="news" class="overlay" hidden>
+      <div class="sheet">
+        <header class="sheet-head">
+          <div>
+            <p class="eyebrow">Neuigkeiten</p>
+            <h2>News</h2>
+          </div>
+        </header>
+        <ul class="news-list">
+          <li>
+            <strong>HUD &amp; Menüs</strong>
+            <span>Neue Kommandozentrale: Sektor-Fortschritt, Zielkompass, Tank-Leiste und Terminal-Upgrades auf einen Blick.</span>
+          </li>
+          <li>
+            <strong>Einstellungen</strong>
+            <span>Sound, ruhige Bewegung und kompaktes HUD lassen sich jetzt dauerhaft umschalten.</span>
+          </li>
+          <li>
+            <strong>Feld &amp; Staub</strong>
+            <span>Feinere Staubkacheln, ruhigeres Licht und ein klarerer Saugstrahl.</span>
+          </li>
+          <li>
+            <strong>Regionen</strong>
+            <span>Sechs Regionen mit je rund 36.000 Hexfeldern, eigene Verkaufszentrale in jeder Region.</span>
+          </li>
+        </ul>
+        <div class="sheet-actions">
+          <button id="news-close" class="btn-primary" type="button">Zurück</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Einstellungen --------------------------------------------------- -->
+    <section id="settings" class="overlay" hidden>
+      <div class="sheet">
+        <header class="sheet-head">
+          <div>
+            <p class="eyebrow">Optionen</p>
+            <h2>Einstellungen</h2>
+          </div>
+        </header>
+
+        <div class="setting-list">
+          <div class="setting">
+            <div>
+              <strong>Sound</strong>
+              <small>Fegen, Verkaufen und abgeschlossene Felder</small>
+            </div>
+            <button id="set-sound" class="switch" type="button" role="switch" aria-checked="true" aria-label="Sound"><i></i></button>
+          </div>
+          <div class="setting">
+            <div>
+              <strong>Ruhige Bewegung</strong>
+              <small>Blendet Puls- und Schleieranimationen aus</small>
+            </div>
+            <button id="set-motion" class="switch" type="button" role="switch" aria-checked="false" aria-label="Ruhige Bewegung"><i></i></button>
+          </div>
+          <div class="setting">
+            <div>
+              <strong>Kompaktes HUD</strong>
+              <small>Regionenleiste und Tastenhinweise ausblenden</small>
+            </div>
+            <button id="set-hud" class="switch" type="button" role="switch" aria-checked="false" aria-label="Kompaktes HUD"><i></i></button>
+          </div>
+        </div>
+
+        <div class="danger-zone">
+          <div>
+            <strong>Spielstand löschen</strong>
+            <small id="set-reset-note">Setzt Münzen, Upgrades und Staub zurück.</small>
+          </div>
+          <button id="set-reset" class="ghost danger" type="button">Löschen</button>
+        </div>
+
+        <div class="sheet-actions">
+          <button id="settings-close" class="btn-primary" type="button">Zurück</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Steuerung ------------------------------------------------------- -->
+    <section id="controls" class="overlay" hidden>
+      <div class="sheet">
+        <header class="sheet-head">
+          <div>
+            <p class="eyebrow">Feldhandbuch</p>
+            <h2>Steuerung</h2>
+          </div>
+        </header>
+        <div class="key-list">
+          <div><kbd>WASD</kbd><span>Laufen, fegen</span></div>
+          <div><kbd>Maus</kbd><span>Ziehen: fahren und saugen</span></div>
+          <div><kbd>E</kbd><span>Am Terminal verkaufen</span></div>
+          <div><kbd>G</kbd><span>Garage an der Halle</span></div>
+          <div><kbd>Tab</kbd><span>Sektorkarte</span></div>
+          <div><kbd>B</kbd><span>Baumenü</span></div>
+          <div><kbd>F</kbd><span>Gefährt wechseln</span></div>
+          <div><kbd>Shift</kbd><span>Turbo (mit gekauftem Turbo)</span></div>
+          <div><kbd>Esc</kbd><span>Pause / zurück</span></div>
+        </div>
+        <div class="sheet-actions">
+          <button id="controls-close" class="btn-primary" type="button">Zurück</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Garage ---------------------------------------------------------- -->
+    <section id="garage" class="overlay" hidden>
+      <div class="sheet wide">
+        <header class="sheet-head">
+          <div>
+            <p class="eyebrow">Fahrzeughalle</p>
+            <h2>Garage</h2>
+            <p class="lede">Jedes Gefährt hat eine eigene Bahn und ein eigenes Tempo. Gekauft wird mit Münzen aus dem Staub.</p>
+          </div>
+          <div class="sheet-purse">
+            <span>Münzen</span>
+            <strong id="garage-coins">0.00</strong>
+          </div>
+        </header>
+        <div class="garage-grid">
+          <div class="garage-col">
+            <p class="label">Fahrzeuge</p>
+            <div class="veh-list" id="veh-list"></div>
+          </div>
+          <div class="garage-col">
+            <p class="label">Tuning</p>
+            <div class="veh-upgrades" id="veh-upgrades"></div>
+          </div>
+        </div>
+        <div class="sheet-actions">
+          <button id="garage-close" class="btn-primary" type="button">Zurück aufs Feld</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Handelsterminal ------------------------------------------------- -->
+    <section id="trade" class="overlay" hidden>
+      <div class="sheet wide">
+        <header class="sheet-head">
+          <div>
+            <p class="eyebrow">Verkaufszentrale</p>
+            <h2>Handelsterminal</h2>
+            <p class="lede">Upgrades für Düse, Tank und Anzug. Außenposten, die du besucht hast, werden als Ziel freigeschaltet.</p>
+          </div>
+          <div class="sheet-purse">
+            <span>Münzen</span>
+            <strong id="trade-coins">0.00</strong>
+          </div>
+        </header>
+
+        <div class="trade-layout">
+          <div class="trade-tabs" id="trade-tabs" role="tablist" aria-label="Kategorien">
+            <button class="trade-tab active" data-tab="werkzeuge" type="button">Werkzeuge</button>
+            <button class="trade-tab" data-tab="tanks" type="button">Tanks</button>
+            <button class="trade-tab" data-tab="reinigung" type="button">Reinigung</button>
+            <button class="trade-tab" data-tab="anzug" type="button">Anzug</button>
+          </div>
+          <div class="trade-content" id="trade-content"></div>
+        </div>
+
+        <div class="trade-travel">
+          <p class="label">Außenposten · Schnellreise 100 cr</p>
+          <div id="trade-outposts" class="outpost-list"></div>
+        </div>
+
+        <div class="sheet-actions">
+          <button id="trade-close" class="btn-primary" type="button">Zurück aufs Feld</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pause ----------------------------------------------------------- -->
+    <section id="pause" class="overlay" hidden>
+      <div class="sheet pause-sheet">
+        <header class="sheet-head">
+          <div>
+            <p class="eyebrow">Angehalten</p>
+            <h2>Pause</h2>
+          </div>
+        </header>
+
+        <dl class="stat-strip">
+          <div><dt>Münzen</dt><dd id="pause-coins">0</dd></div>
+          <div><dt>Sektor sauber</dt><dd id="pause-clean">0 %</dd></div>
+          <div><dt>Gefährt</dt><dd id="pause-vehicle">Kehrer</dd></div>
+          <div><dt>Sektor</dt><dd id="pause-region">Atla Regio</dd></div>
+        </dl>
+
+        <div class="pause-actions">
+          <button id="resume" class="btn-primary" type="button">Weiterfegen</button>
+          <div class="action-grid">
+            <button id="pause-map" class="ghost" type="button">Karte</button>
+            <button id="pause-settings" class="ghost" type="button">Einstellungen</button>
+            <button id="pause-controls" class="ghost" type="button">Steuerung</button>
+            <button id="restart" class="ghost" type="button">Neuer Sektor</button>
+          </div>
+          <button id="pause-menu" class="ghost quiet" type="button">Hauptmenü</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Karte ----------------------------------------------------------- -->
+    <section id="map" class="overlay" hidden>
+      <div class="sheet wide">
+        <header class="sheet-head">
+          <div>
+            <p class="eyebrow">Oberflächenkarte</p>
+            <h2>Sektor Venus</h2>
+            <p class="lede">Sechs Regionen, ein Fortschritt. Der Ring markiert deinen Standort.</p>
+          </div>
+        </header>
+        <canvas id="map-canvas" width="960" height="320"></canvas>
+        <div class="sheet-actions">
+          <button id="map-close" class="btn-primary" type="button">Zurück aufs Feld</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bauen ----------------------------------------------------------- -->
+    <section id="build" class="overlay" hidden>
+      <div class="sheet wide">
+        <header class="sheet-head">
+          <div>
+            <p class="eyebrow">Bauwesen</p>
+            <h2>Module</h2>
+            <p class="lede">Garage kaufen und im Feld platzieren – sie steht nicht automatisch in der Region. Weitere Module folgen mit der nächsten Ausbaustufe.</p>
+          </div>
+        </header>
+        <div class="build-list" id="build-list"></div>
+        <div class="sheet-actions">
+          <button id="build-close" class="btn-primary" type="button">Zurück aufs Feld</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Touch ----------------------------------------------------------- -->
+    <div id="touch-controls" class="touch-controls">
+      <div class="quick-menu" id="quick-menu">
+        <button type="button" data-action="map">Karte</button>
+        <button type="button" data-action="terminal">Terminal</button>
+        <button type="button" data-action="build">Bauen</button>
+        <button type="button" data-action="garage">Garage</button>
+        <button type="button" data-action="pause">Pause</button>
+      </div>
+      <div class="joystick" id="joystick">
+        <div class="joystick-base"></div>
+        <div class="joystick-knob" id="joystick-knob"></div>
+      </div>
+      <div class="touch-actions">
+        <button class="touch-btn primary" id="touch-use" type="button">Verkaufen</button>
+        <button class="touch-btn" id="touch-jump" type="button">Bauen</button>
+        <button class="touch-btn" id="touch-whirl" type="button">Gefährt</button>
+      </div>
+    </div>
+
+  </body>
+</html>
