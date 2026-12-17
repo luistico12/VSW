@@ -23,7 +23,7 @@ Fünf Gebiete liegen ohne Zaun und ohne Sperre aneinander (Kreuzform, je 128 m �
 - **Maxwell Montes** (Süden, ×2,10)
 - **Lakshmi Planum** (Westen, ×2,60)
 
-Jedes Gebiet hat eigene Staub-, Boden-, Fels- und Himmelsfarben, eigenes Gelände und eigene Felsen. Die Übergänge sind weich; nur eine feine cyanfarbene Bodenlinie markiert die Grenze. Außerhalb der begehbaren Fläche steigen Randberge und Tafelberge auf.
+Jedes Gebiet hat eigene Staub-, Boden- und Himmelsfarben. Die Oberfläche ist eine weite, flache Ebene mit leichten Staubwellen – ohne Berge und ohne Felsen. Die Übergänge sind weich; nur eine feine cyanfarbene Bodenlinie markiert die Grenze.
 
 ## Steuerung
 
@@ -66,7 +66,7 @@ Die Oberfläche übernimmt die Sprache der Dustronauts-Steamseite: warme Orange-
 
 - Three.js (WebGL2) + TypeScript + Vite, ohne Backend; Spielstände und Einstellungen liegen im Browser.
 - `src/dust/`: Spiel (`game.ts`), Oberfläche (`ui.ts`, `style.css` als Layoutbasis, `theme.css` als Dustronauts-Theme), 3D-Welt (`scene.ts`, `terrain.ts`, `models.ts`), Daten und Balance (`data.ts`), Weltlayout (`layout.ts`), Speicherung (`save.ts`, Version 2 mit v1-Migration), Audio (`audio.ts`), Planetenkugel (`globe.ts`), Icons (`icons.ts`), Staubmaske und Hexagonraster (`mask.ts`).
-- **Terrain-Shader**: 512×512-Staubmaske über 384 m, weiche Mischung der fünf Regionspaletten, Risse, Rippel, Kiesel, Staubverwehungen, Hexagonraster mit Markierung erledigter Hexagone und cyanfarbene Regionsgrenzen.
+- **Terrain-Shader**: 512×512-Staubmaske über 384 m, weiche Mischung der fünf Regionspaletten, Risse, Rippel, Staubverwehungen, Hexagonraster mit Markierung erledigter Hexagone und cyanfarbene Regionsgrenzen.
 - **Texturen**: Alle 3D-Materialien nutzen prozedurale Canvas-Texturen mit Bump-Map (Lackplatten mit Fugen, Nieten, Kratzern und Schmutz; gebürstetes Metall; Beton; Gummi; Solar; Warnstreifen; Landepad; Fahrzeug- und Anzugplatten).
 - `index.html` ist das 3D-Spiel. Die früheren Fassungen bleiben als `index-2d.html` und `index-3d.html` erreichbar.
 
