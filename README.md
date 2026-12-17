@@ -1,12 +1,12 @@
-# Dustronauts – Venus Sweepers
+# Venus Sweepers
 
-3D-Browser-Spiel im Stil der Steam-Seiten von **Dustronauts** und **Moon Sweepers**: Auf der Venus staubige Böden sauber saugen, den Staub in Kapseln packen, am Sammel-Depot abliefern und als Fracht starten, mit dem Guthaben das Upgrade-Terminal, das Baumenü, die Garage und fünf Regionen ausbauen. Kein Zeitdruck, keine Gegner, kein Verlieren.
+3D-Browser-Spiel mit der Oberfläche und dem Aufbau der **Dustronauts**-Steamseite und der Saugmechanik von **Moon Sweepers** und **Dustronauts**: Auf der Venus staubige Böden in einer breiten Bahn sauber saugen, den Staub in Kapseln packen, am Sammel-Depot abliefern und als Fracht starten, mit dem Guthaben das Upgrade-Terminal, das Baumenü, die Garage und fünf Regionen ausbauen. Kein Zeitdruck, keine Gegner, kein Verlieren.
 
 **Spielen:** https://luistico12.github.io/VSW/
 
 ## Spielschleife
 
-1. **Saugen** – `LMT` halten und über staubigen Boden fahren. Der Tank fasst zu Beginn 40 kg.
+1. **Saugen** – `LMT` halten und mit dem Saugkopf über staubigen Boden laufen; er zieht eine saubere Bahn. Der Tank fasst zu Beginn 40 kg.
 2. **Packen** – `Q` füllt den Tank in eine Kapsel. In den Rucksack passen drei Kapseln.
 3. **Abliefern** – am Sammel-Depot mit `E` die Kapseln in den Behälter (120 kg) entleeren.
 4. **Fracht starten** – ist der Behälter voll, startet `E` die Frachtkapsel und zahlt den Frachtwert in Credits aus.
