@@ -1,0 +1,38 @@
+name: Deploy Venus Sweepers build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download build archive
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/site.tgz "https://tmpfiles.org/dl/1797510330.780a9e1072d7446c/wGAyGc5KtjOs/vsw-site.tgz"
+          echo "70d0a72a8381a5eb746b81741c6afc161b2214accd357d76e25d929326092bb1  /tmp/site.tgz" | sha256sum -c -
+      - name: Extract and replace site
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/site && mkdir -p /tmp/site
+          tar xzf /tmp/site.tgz -C /tmp/site
+          rm -rf assets index.html index-2d.html index-3d.html favicon.svg README.md
+          cp -r /tmp/site/. .
+          ls -la
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Deploy Venus Sweepers strip suction build [skip ci]" || echo "No changes"
+          git push
