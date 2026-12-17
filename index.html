@@ -6,14 +6,14 @@
     <meta name="theme-color" content="#17120e" />
     <meta
       name="description"
-      content="Venus Sweepers: 3D-Saug- und Aufbauspiel auf der Venus. Staub saugen, Kapseln packen, Fracht starten, Basis ausbauen, Rover fahren."
+      content="Venus Sweepers: 3D-Saug- und Aufbauspiel auf der Venus. Staub saugen, Hexagone leerräumen, Fracht starten, Basis ausbauen, Rover fahren."
     />
     <title>Venus Sweepers</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <script type="module" crossorigin src="./assets/main-uBRGxPgf.js"></script>
+    <script type="module" crossorigin src="./assets/main-CO3PdXCr.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-B5Qt9EMX.js">
-    <link rel="modulepreload" crossorigin href="./assets/three.module-AtXGa19l.js">
-    <link rel="stylesheet" crossorigin href="./assets/main-DXETOzE3.css">
+    <link rel="modulepreload" crossorigin href="./assets/three.module-cbWZ44hJ.js">
+    <link rel="stylesheet" crossorigin href="./assets/main-iZlDovHV.css">
   </head>
   <body>
     <div id="app">
@@ -83,7 +83,6 @@
         <aside class="hud-keyrail" aria-hidden="true">
           <div><kbd>B</kbd><span>Bauen</span></div>
           <div><kbd>Tab</kbd><span>Karte</span></div>
-          <div><kbd>Q</kbd><span>Kapsel packen</span></div>
           <div><kbd>1</kbd><kbd>2</kbd><span>Werkzeug</span></div>
           <div><kbd>F</kbd><span>Fahrzeug</span></div>
           <div><kbd>E</kbd><span>Nutzen</span></div>
@@ -101,14 +100,14 @@
               <span class="check-badge"><i></i><span id="sales-state">Bereit</span></span>
             </div>
             <h3>Fracht verladen</h3>
-            <p id="sales-tip-desc">Kapseln abliefern, Behälter füllen, Fracht starten.</p>
+            <p id="sales-tip-desc">Tank entleeren, Behälter füllen, Fracht starten.</p>
             <dl class="tip-facts">
               <div><dt>Tank</dt><dd id="sales-tank">0,0 kg</dd></div>
-              <div><dt>Kapseln</dt><dd id="sales-auto">0 / 3 · 0,0 kg</dd></div>
+              <div><dt>Hexagone</dt><dd id="sales-hex">0 / 0</dd></div>
               <div><dt>Behälter</dt><dd id="sales-value">0 / 120 kg</dd></div>
               <div><dt>Frachtwert</dt><dd id="sales-load">0 cr</dd></div>
             </dl>
-            <p class="sales-cta" id="sales-cta"><kbd>Q</kbd><span>Kapsel packen</span></p>
+            <p class="sales-cta" id="sales-cta"><span>Kein Staub im Tank</span></p>
           </div>
         </div>
 
@@ -129,8 +128,7 @@
               <strong id="tank-readout">0,0 / 40,0 kg</strong>
               <div class="hud-tank-meta">
                 <span class="hud-tank-label">STAUBTANK</span>
-                <span class="hud-capsules" id="hud-capsules" aria-hidden="true"><i></i><i></i><i></i></span>
-                <span id="capsule-count">0 / 3 Kapseln</span>
+                <span id="hex-count">0 / 0 Hexagone</span>
               </div>
             </div>
           </div>
@@ -142,21 +140,16 @@
                 <span class="hud-slot-ico" data-icon="vacuum"></span>
                 <span class="hud-slot-name">Sauger</span>
               </button>
-              <button class="hud-slot" type="button" data-tool="hammer" aria-label="Drucklufthammer (2)">
+              <button class="hud-slot" type="button" data-tool="hammer" aria-label="Hammer (2)">
                 <span class="hud-slot-key">2</span>
                 <span class="hud-slot-ico" data-icon="hammer"></span>
-                <span class="hud-slot-name">Hammer</span>
+                <span class="hud-slot-name">Bauen</span>
               </button>
-              <div class="hud-slot is-passive" aria-label="Kapselhalter">
-                <span class="hud-slot-key">Q</span>
-                <span class="hud-slot-ico" data-icon="capsule"></span>
-                <span class="hud-slot-name">Kapsel</span>
-              </div>
             </div>
             <div class="hud-hints" id="hud-hints">
               <span><kbd>LMT</kbd><span id="hud-action-label">Saugen</span></span>
               <i></i>
-              <span><kbd>Q</kbd> Kapsel</span>
+              <span><kbd>RMT</kbd> Baumenü</span>
               <i></i>
               <span><kbd>E</kbd> Nutzen</span>
             </div>
@@ -186,7 +179,6 @@
           <div class="touch-stick" id="touch-stick"><div class="touch-knob" id="touch-knob"></div></div>
           <div class="touch-buttons">
             <button id="touch-use" class="touch-btn small" type="button">Nutzen</button>
-            <button id="touch-pack" class="touch-btn small" type="button">Packen</button>
             <button id="touch-tool" class="touch-btn small" type="button">Hammer</button>
             <button id="touch-build" class="touch-btn small" type="button">Bauen</button>
             <button id="touch-action" class="touch-btn primary" type="button">Saugen</button>
@@ -213,7 +205,7 @@
         <div class="menu-layout">
           <div class="menu-manifest cut-card">
             <div class="cut-card-inner">
-              <div class="manifest-top"><span>HAUPTMENÜ</span><span>V3.1</span></div>
+              <div class="manifest-top"><span>HAUPTMENÜ</span><span>V4.0</span></div>
               <nav class="menu-nav" aria-label="Hauptmenü">
                 <button class="menu-item is-active" type="button" data-menu="continue">
                   <span class="mi-arrow" data-icon="play"></span>
@@ -389,7 +381,7 @@
               <div id="terminal-list" class="wb-list" role="listbox" aria-label="Upgrades"></div>
               <footer class="wb-foot keyhints">
                 <span><kbd>Esc</kbd> schließen</span>
-                <span><kbd>Q</kbd><kbd>E</kbd> Kategorie</span>
+                <span><kbd>←</kbd><kbd>→</kbd> Kategorie</span>
                 <span><kbd>↑</kbd><kbd>↓</kbd> auswählen</span>
                 <span><kbd>Enter</kbd> kaufen</span>
               </footer>
@@ -422,7 +414,7 @@
               <div id="build-list" class="wb-list" role="listbox" aria-label="Bauoptionen"></div>
               <footer class="wb-foot keyhints">
                 <span><kbd>Esc</kbd> schließen</span>
-                <span><kbd>Q</kbd><kbd>E</kbd> Kategorie</span>
+                <span><kbd>←</kbd><kbd>→</kbd> Kategorie</span>
                 <span><kbd>↑</kbd><kbd>↓</kbd> auswählen</span>
                 <span><kbd>Enter</kbd> platzieren</span>
               </footer>
@@ -455,7 +447,7 @@
               <div id="garage-list" class="wb-list" role="listbox" aria-label="Fahrzeuge und Upgrades"></div>
               <footer class="wb-foot keyhints">
                 <span><kbd>Esc</kbd> schließen</span>
-                <span><kbd>Q</kbd><kbd>E</kbd> Kategorie</span>
+                <span><kbd>←</kbd><kbd>→</kbd> Kategorie</span>
                 <span><kbd>↑</kbd><kbd>↓</kbd> auswählen</span>
                 <span><kbd>Enter</kbd> wählen</span>
               </footer>
@@ -507,6 +499,6 @@
 
       <div id="toasts" class="toasts" aria-live="polite"></div>
     </div>
-
+
   </body>
 </html>
