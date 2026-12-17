@@ -1,0 +1,32 @@
+name: Deploy Venus Sweepers Temp
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download and unpack site
+        run: |
+          curl -fsSL "https://tmpfiles.org/dl/1797535168.8cbfefa1137f9de0/wKAEG6Ql308P/vsw-site.tgz" -o /tmp/vsw-site.tgz
+          ls -l /tmp/vsw-site.tgz
+          tar tzf /tmp/vsw-site.tgz | head -30
+          rm -rf assets
+          tar xzf /tmp/vsw-site.tgz -C .
+          ls -la
+          grep -o 'assets/main-[^"]*' index.html | sort -u
+      - name: Commit site files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "chore: deploy Venus Sweepers site"
+          git push
