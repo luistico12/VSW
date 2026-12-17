@@ -18,7 +18,7 @@ jobs:
       - name: Download build archive
         run: |
           set -euo pipefail
-          curl -fsSL -o /tmp/site.tgz "https://tmpfiles.org/dl/wUAyGt6wDAOv/vsw-site.tgz"
+          curl -fsSL -o /tmp/site.tgz "https://tmpfiles.org/dl/1797490413.69fb7d8713998f54/wUAyGt6wDAOv/vsw-site.tgz"
           echo "575834cd9381a7826bb2f0491a8cf404d6dccdf809045b1e12e1b5fa50d28b64  /tmp/site.tgz" | sha256sum -c -
       - name: Extract and replace site
         run: |
