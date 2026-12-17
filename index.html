@@ -3,17 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#231d16" />
+    <meta name="theme-color" content="#17120e" />
     <meta
       name="description"
-      content="DUSTRONAUTS – Venus Sweepers: 3D-Saug- und Aufbauspiel auf der Venus. Staub saugen, Basis ausbauen, Rover fahren."
+      content="DUSTRONAUTS – Venus Sweepers: 3D-Saug- und Aufbauspiel auf der Venus. Staub saugen, Kapseln packen, Fracht starten, Basis ausbauen, Rover fahren."
     />
     <title>DUSTRONAUTS · Venus Sweepers</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <script type="module" crossorigin src="./assets/main-1PWjsEYE.js"></script>
+    <script type="module" crossorigin src="./assets/main-w2uhjF2M.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-B5Qt9EMX.js">
     <link rel="modulepreload" crossorigin href="./assets/three.module-AtXGa19l.js">
-    <link rel="stylesheet" crossorigin href="./assets/main-z0wwlJr9.css">
+    <link rel="stylesheet" crossorigin href="./assets/main-DP2kU9hq.css">
   </head>
   <body>
     <div id="app">
@@ -30,7 +30,7 @@
       </div>
 
       <div id="fatal" class="fatal" hidden>
-        <div class="paper-card cut-card fatal-card">
+        <div class="panel-card cut-card fatal-card">
           <div class="cut-card-inner">
             <p class="eyebrow">Systemfehler</p>
             <h2 id="fatal-title">3D-Start fehlgeschlagen</h2>
@@ -59,72 +59,116 @@
               <div class="hud-progress-track"><i id="hud-progress-fill"></i></div>
             </div>
           </div>
+
           <div class="hud-compass">
-            <canvas id="compass" width="1280" height="108"></canvas>
+            <canvas id="compass" width="1280" height="136"></canvas>
           </div>
+
           <div class="hud-right">
             <span id="hud-fps" class="hud-fps" hidden>60 FPS</span>
             <button id="hud-map-touch" class="hud-square touch-only" type="button" aria-label="Karte">Karte</button>
+            <div class="hud-clean" id="hud-clean-badge" title="Sauberkeit der Region">
+              <span class="hud-clean-hex" aria-hidden="true"></span>
+              <span class="hud-clean-copy">
+                <b id="hud-clean-pct">0%</b>
+                <small>SAUBER</small>
+              </span>
+            </div>
             <button id="hud-pause" class="hud-pause" type="button" aria-label="Pause (Esc)">
               <i></i><i></i>
             </button>
           </div>
         </div>
 
+        <aside class="hud-keyrail" aria-hidden="true">
+          <div><kbd>B</kbd><span>Bauen</span></div>
+          <div><kbd>Tab</kbd><span>Karte</span></div>
+          <div><kbd>Q</kbd><span>Kapsel packen</span></div>
+          <div><kbd>1</kbd><kbd>2</kbd><span>Werkzeug</span></div>
+          <div><kbd>F</kbd><span>Fahrzeug</span></div>
+          <div><kbd>E</kbd><span>Nutzen</span></div>
+        </aside>
+
         <div class="hud-reticle">
           <div id="crosshair" class="crosshair"><i></i></div>
           <span id="aim-hint" class="aim-hint" hidden></span>
         </div>
 
-        <div id="sales-tip" class="sales-tip cut-card" hidden>
+        <div id="sales-tip" class="sales-tip panel-card cut-card" hidden>
           <div class="cut-card-inner">
             <div class="sales-tip-head">
-              <span class="tip-kicker">Produktaufnahme</span>
-              <span class="check-badge"><i></i>Fertig</span>
+              <span class="tip-kicker">Sammel-Depot · Annahme</span>
+              <span class="check-badge"><i></i><span id="sales-state">Bereit</span></span>
             </div>
-            <h3>Staubbörse</h3>
-            <p id="sales-tip-desc">Angeschlossen. Der Tank wird hier entleert und in Credits umgerechnet.</p>
+            <h3>Fracht verladen</h3>
+            <p id="sales-tip-desc">Kapseln abliefern, Behälter füllen, Fracht starten.</p>
             <dl class="tip-facts">
-              <div><dt>Tank</dt><dd id="sales-tank">0 / 40 E</dd></div>
-              <div><dt>Automatik</dt><dd id="sales-auto">0,00 m²/s</dd></div>
-              <div><dt>Verkaufswert</dt><dd id="sales-value">4 cr / E</dd></div>
-              <div><dt>Wert dieser Ladung</dt><dd id="sales-load">0 cr</dd></div>
+              <div><dt>Tank</dt><dd id="sales-tank">0,0 kg</dd></div>
+              <div><dt>Kapseln</dt><dd id="sales-auto">0 / 3 · 0,0 kg</dd></div>
+              <div><dt>Behälter</dt><dd id="sales-value">0 / 120 kg</dd></div>
+              <div><dt>Frachtwert</dt><dd id="sales-load">0 cr</dd></div>
             </dl>
-            <p class="sales-cta"><kbd>E</kbd> Tank entleeren</p>
+            <p class="sales-cta" id="sales-cta"><kbd>Q</kbd><span>Kapsel packen</span></p>
           </div>
         </div>
 
         <div id="context-prompt" class="context-prompt" hidden></div>
         <div id="mode-banner" class="mode-banner" hidden></div>
 
+        <div class="hud-gauges" aria-hidden="true">
+          <svg class="hud-gauge" viewBox="0 0 320 250" preserveAspectRatio="none">
+            <path class="gauge-track" d="M 2 34 C 70 58 130 128 150 246" />
+            <path id="tank-arc" class="gauge-fill" d="M 2 34 C 70 58 130 128 150 246" pathLength="100" />
+          </svg>
+        </div>
+
         <div class="hud-bottom">
-          <div class="hud-tank">
-            <svg viewBox="0 0 72 72" class="tank-ring" aria-hidden="true">
-              <circle class="ring-bg" cx="36" cy="36" r="29"></circle>
-              <circle id="tank-arc" class="ring-fill" cx="36" cy="36" r="29"></circle>
-            </svg>
-            <div class="hud-tank-copy">
-              <small>STAUBTANK</small>
-              <strong id="tank-readout">0 / 40 E</strong>
-              <span id="tool-readout">Pistolensauger</span>
+          <div class="hud-loadout">
+            <div class="hud-tank">
+              <small>RUCKSACK · <span id="tool-readout">Pistolensauger</span></small>
+              <strong id="tank-readout">0,0 / 40,0 kg</strong>
+              <div class="hud-tank-meta">
+                <span class="hud-tank-label">STAUBTANK</span>
+                <span class="hud-capsules" id="hud-capsules" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span id="capsule-count">0 / 3 Kapseln</span>
+              </div>
             </div>
           </div>
-          <div class="hud-hints" id="hud-hints">
-            <span><kbd>WASD</kbd> Laufen</span>
-            <span><kbd>LMT</kbd> Saugen</span>
-            <span><kbd>Q</kbd> Hammer</span>
-            <span><kbd>B</kbd> Bauen</span>
-            <span><kbd>F</kbd> VM-X</span>
-            <span><kbd>Tab</kbd> Karte</span>
-            <span><kbd>Esc</kbd> Pause</span>
+
+          <div class="hud-center">
+            <div class="hud-hotbar" role="group" aria-label="Werkzeuge">
+              <button class="hud-slot is-active" type="button" data-tool="vacuum" aria-label="Sauger (1)">
+                <span class="hud-slot-key">1</span>
+                <span class="hud-slot-ico" data-icon="vacuum"></span>
+                <span class="hud-slot-name">Sauger</span>
+              </button>
+              <button class="hud-slot" type="button" data-tool="hammer" aria-label="Drucklufthammer (2)">
+                <span class="hud-slot-key">2</span>
+                <span class="hud-slot-ico" data-icon="hammer"></span>
+                <span class="hud-slot-name">Hammer</span>
+              </button>
+              <div class="hud-slot is-passive" aria-label="Kapselhalter">
+                <span class="hud-slot-key">Q</span>
+                <span class="hud-slot-ico" data-icon="capsule"></span>
+                <span class="hud-slot-name">Kapsel</span>
+              </div>
+            </div>
+            <div class="hud-hints" id="hud-hints">
+              <span><kbd>LMT</kbd><span id="hud-action-label">Saugen</span></span>
+              <i></i>
+              <span><kbd>Q</kbd> Kapsel</span>
+              <i></i>
+              <span><kbd>E</kbd> Nutzen</span>
+            </div>
           </div>
+
           <div class="hud-credits">
-            <span class="credit-mark" id="credit-mark"></span>
             <div>
               <small>GUTHABEN</small>
               <strong id="credit-readout">1.250</strong>
             </div>
             <span class="credit-unit">cr</span>
+            <span class="credit-mark" id="credit-mark"></span>
           </div>
         </div>
 
@@ -142,6 +186,7 @@
           <div class="touch-stick" id="touch-stick"><div class="touch-knob" id="touch-knob"></div></div>
           <div class="touch-buttons">
             <button id="touch-use" class="touch-btn small" type="button">Nutzen</button>
+            <button id="touch-pack" class="touch-btn small" type="button">Packen</button>
             <button id="touch-tool" class="touch-btn small" type="button">Hammer</button>
             <button id="touch-build" class="touch-btn small" type="button">Bauen</button>
             <button id="touch-action" class="touch-btn primary" type="button">Saugen</button>
@@ -155,20 +200,20 @@
           <div class="wordmark">
             <span class="wordmark-kicker">VENUS SWEEPERS · EINSATZ 03</span>
             <h1>DUSTRONAUTS</h1>
-            <span class="wordmark-sub">Die Venus ist dreckig. Du hast einen Sauger.</span>
+            <span class="wordmark-sub">Die Venus ist staubig. Zeit aufzuräumen.</span>
           </div>
           <div class="menu-meta">
             <span class="meta-dot"></span>
             <span>SOL 03 · 14:09</span>
             <span class="meta-sep">/</span>
-            <span>ARES-BECKEN</span>
+            <span>ATLA REGIO</span>
           </div>
         </header>
 
         <div class="menu-layout">
-          <div class="menu-manifest paper-card cut-card">
+          <div class="menu-manifest cut-card">
             <div class="cut-card-inner">
-              <div class="manifest-top"><span>HAUPTMENÜ</span><span>V3.0</span></div>
+              <div class="manifest-top"><span>HAUPTMENÜ</span><span>V3.1</span></div>
               <nav class="menu-nav" aria-label="Hauptmenü">
                 <button class="menu-item is-active" type="button" data-menu="continue">
                   <span class="mi-arrow" data-icon="play"></span>
@@ -182,7 +227,7 @@
                 </button>
                 <button class="menu-item" type="button" data-menu="crew">
                   <span class="mi-arrow" data-icon="play"></span>
-                  <span class="mi-body"><strong>Crew-Raum</strong><small>Einsatzübersicht &amp; Feldhandbuch</small></span>
+                  <span class="mi-body"><strong>Crew</strong><small>Einsatzübersicht &amp; Feldhandbuch</small></span>
                   <span class="mi-index">03</span>
                 </button>
                 <button class="menu-item" type="button" data-menu="settings">
@@ -230,10 +275,10 @@
               <circle cx="110" cy="110" r="96" class="hr-dash"></circle>
               <circle cx="110" cy="110" r="78" class="hr-thin"></circle>
               <g class="helmet-icon">
-                <path d="M110 52c-26 0-47 20-49 46 13 19 30 29 49 29s36-10 49-29c-2-26-23-46-49-46Z" fill="#1b1714"></path>
-                <circle cx="92" cy="96" r="6" fill="#efe6d2"></circle>
-                <circle cx="128" cy="96" r="6" fill="#efe6d2"></circle>
-                <path d="M84 138c8 12 18 18 26 18s18-6 26-18" fill="none" stroke="#efe6d2" stroke-width="5"></path>
+                <path d="M110 52c-26 0-47 20-49 46 13 19 30 29 49 29s36-10 49-29c-2-26-23-46-49-46Z" fill="#ff9a3c"></path>
+                <circle cx="92" cy="96" r="6" fill="#17120e"></circle>
+                <circle cx="128" cy="96" r="6" fill="#17120e"></circle>
+                <path d="M84 138c8 12 18 18 26 18s18-6 26-18" fill="none" stroke="#ffe2bd" stroke-width="5"></path>
               </g>
               <circle cx="110" cy="14" r="5" class="hr-dot"></circle>
             </svg>
@@ -244,7 +289,7 @@
       <!-- Overlays -------------------------------------------------------- -->
       <div id="overlay-slots" class="overlay" hidden>
         <div class="workbench slim">
-          <div class="paper-card cut-card wb-main">
+          <div class="panel-card cut-card wb-main">
             <div class="cut-card-inner">
               <header class="panel-head">
                 <div><p class="eyebrow">Einsatzakte</p><h2>Spielstände</h2></div>
@@ -262,7 +307,7 @@
 
       <div id="overlay-settings" class="overlay" hidden>
         <div class="workbench slim">
-          <div class="paper-card cut-card wb-main">
+          <div class="panel-card cut-card wb-main">
             <div class="cut-card-inner">
               <header class="panel-head">
                 <div><p class="eyebrow">Systemkonfiguration</p><h2>Einstellungen</h2></div>
@@ -284,10 +329,10 @@
 
       <div id="overlay-info" class="overlay" hidden>
         <div class="workbench slim">
-          <div class="paper-card cut-card wb-main">
+          <div class="panel-card cut-card wb-main">
             <div class="cut-card-inner">
               <header class="panel-head">
-                <div><p class="eyebrow" id="info-eyebrow">Feldhandbuch</p><h2 id="info-title">Crew-Raum</h2></div>
+                <div><p class="eyebrow" id="info-eyebrow">Feldhandbuch</p><h2 id="info-title">Crew</h2></div>
                 <button class="icon-btn close-x" type="button" data-close="info" aria-label="Schließen"></button>
               </header>
               <div id="info-body" class="info-body"></div>
@@ -302,10 +347,10 @@
       <div id="overlay-pause" class="overlay pause-overlay" hidden>
         <div class="pause-wrap">
           <div class="pause-watermark" aria-hidden="true">
-            <span>EINSATZ</span><span>UNTERBROCHEN</span>
-            <small>SOL 03 · ARES-BECKEN · VSW-03</small>
+            <span>EINSATZ</span><span>PAUSIERT</span>
+            <small>SOL 03 · ATLA REGIO · VSW-03</small>
           </div>
-          <div class="paper-card cut-card pause-card">
+          <div class="panel-card cut-card pause-card">
             <div class="cut-card-inner">
               <p class="eyebrow">Schicht unterbrochen</p>
               <h2 class="pause-title">Pause</h2>
@@ -330,14 +375,14 @@
 
       <div id="overlay-terminal" class="overlay workbench-overlay" hidden>
         <div class="workbench">
-          <div class="paper-card cut-card wb-main">
+          <div class="panel-card cut-card wb-main">
             <div class="cut-card-inner">
               <header class="wb-head">
                 <div id="terminal-tabs" class="cat-tabs" role="tablist" aria-label="Kategorien"></div>
-                <span class="wb-count" id="terminal-count">INSTALLIERT 0 / 19</span>
+                <span class="wb-count" id="terminal-count">INSTALLIERT 0 / 24</span>
               </header>
               <div class="wb-title">
-                <h2>Versorgungsterminal</h2>
+                <h2>Upgrade-Terminal</h2>
                 <span class="wb-title-rule"></span>
                 <span class="wb-meta">VENUS SWEEPERS · SOL 03</span>
               </div>
@@ -351,7 +396,7 @@
             </div>
           </div>
           <div class="wb-side">
-            <div id="terminal-detail" class="paper-card cut-card detail-card"></div>
+            <div id="terminal-detail" class="panel-card cut-card detail-card"></div>
             <div class="credit-pill">
               <span class="credit-ring" id="terminal-credit-icon"></span>
               <div><small>GUTHABEN</small><strong id="terminal-credits">1.250</strong></div>
@@ -363,7 +408,7 @@
 
       <div id="overlay-build" class="overlay workbench-overlay" hidden>
         <div class="workbench">
-          <div class="paper-card cut-card wb-main">
+          <div class="panel-card cut-card wb-main">
             <div class="cut-card-inner">
               <header class="wb-head">
                 <div id="build-tabs" class="cat-tabs" role="tablist" aria-label="Kategorien"></div>
@@ -384,7 +429,7 @@
             </div>
           </div>
           <div class="wb-side">
-            <div id="build-detail" class="paper-card cut-card detail-card"></div>
+            <div id="build-detail" class="panel-card cut-card detail-card"></div>
             <div class="credit-pill">
               <span class="credit-ring" id="build-credit-icon"></span>
               <div><small>GUTHABEN</small><strong id="build-credits">1.250</strong></div>
@@ -396,7 +441,7 @@
 
       <div id="overlay-garage" class="overlay workbench-overlay" hidden>
         <div class="workbench">
-          <div class="paper-card cut-card wb-main">
+          <div class="panel-card cut-card wb-main">
             <div class="cut-card-inner">
               <header class="wb-head">
                 <div id="garage-tabs" class="cat-tabs" role="tablist" aria-label="Garage"></div>
@@ -405,7 +450,7 @@
               <div class="wb-title">
                 <h2 id="garage-title">Garage</h2>
                 <span class="wb-title-rule"></span>
-                <span class="wb-meta">VM-X · WARTUNG 04</span>
+                <span class="wb-meta">FAHRZEUGE · UPGRADES</span>
               </div>
               <div id="garage-list" class="wb-list" role="listbox" aria-label="Fahrzeuge und Upgrades"></div>
               <footer class="wb-foot keyhints">
@@ -417,7 +462,7 @@
             </div>
           </div>
           <div class="wb-side">
-            <div id="garage-detail" class="paper-card cut-card detail-card"></div>
+            <div id="garage-detail" class="panel-card cut-card detail-card"></div>
             <div class="credit-pill">
               <span class="credit-ring" id="garage-credit-icon"></span>
               <div><small>GUTHABEN</small><strong id="garage-credits">1.250</strong></div>
@@ -428,7 +473,7 @@
       </div>
 
       <div id="overlay-map" class="overlay map-overlay" hidden>
-        <div class="paper-card cut-card map-shell">
+        <div class="panel-card cut-card map-shell">
           <div class="cut-card-inner map-inner">
             <div class="map-visual">
               <canvas id="map-globe"></canvas>
