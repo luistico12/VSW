@@ -10,10 +10,10 @@
     />
     <title>Venus Sweepers</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <script type="module" crossorigin src="./assets/main-C-EwLlqI.js"></script>
+    <script type="module" crossorigin src="./assets/main-ImtKQtn9.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-B5Qt9EMX.js">
-    <link rel="modulepreload" crossorigin href="./assets/three.module-D8MIF1qH.js">
-    <link rel="stylesheet" crossorigin href="./assets/main-iZlDovHV.css">
+    <link rel="modulepreload" crossorigin href="./assets/three.module-1ytvusa0.js">
+    <link rel="stylesheet" crossorigin href="./assets/main-Bab8rWhK.css">
   </head>
   <body>
     <div id="app">
@@ -83,7 +83,7 @@
         <aside class="hud-keyrail" aria-hidden="true">
           <div><kbd>B</kbd><span>Bauen</span></div>
           <div><kbd>Tab</kbd><span>Karte</span></div>
-          <div><kbd>1</kbd><kbd>2</kbd><span>Werkzeug</span></div>
+          <div><kbd>1</kbd><kbd>4</kbd><span>Werkzeug</span></div>
           <div><kbd>F</kbd><span>Fahrzeug</span></div>
           <div><kbd>E</kbd><span>Nutzen</span></div>
         </aside>
@@ -114,17 +114,10 @@
         <div id="context-prompt" class="context-prompt" hidden></div>
         <div id="mode-banner" class="mode-banner" hidden></div>
 
-        <div class="hud-gauges" aria-hidden="true">
-          <svg class="hud-gauge" viewBox="0 0 320 250" preserveAspectRatio="none">
-            <path class="gauge-track" d="M 2 34 C 70 58 130 128 150 246" />
-            <path id="tank-arc" class="gauge-fill" d="M 2 34 C 70 58 130 128 150 246" pathLength="100" />
-          </svg>
-        </div>
-
         <div class="hud-bottom">
           <div class="hud-loadout">
             <div class="hud-tank">
-              <small>RUCKSACK · <span id="tool-readout">Pistolensauger</span></small>
+              <small>AKTIV · <span id="tool-readout">Mini-Saugdüse</span></small>
               <strong id="tank-readout">0,0 / 40,0 kg</strong>
               <div class="hud-tank-meta">
                 <span class="hud-tank-label">STAUBTANK</span>
@@ -140,8 +133,20 @@
                 <span class="hud-slot-ico" data-icon="vacuum"></span>
                 <span class="hud-slot-name">Sauger</span>
               </button>
-              <button class="hud-slot" type="button" data-tool="hammer" aria-label="Hammer (2)">
+              <button class="hud-slot is-locked" type="button" data-tool="airlance" aria-label="Druckluftlanze (2)">
                 <span class="hud-slot-key">2</span>
+                <span class="hud-slot-ico" data-icon="airlance"></span>
+                <span class="hud-slot-name">Druckluft</span>
+                <span class="hud-slot-lock" data-icon="lock"></span>
+              </button>
+              <button class="hud-slot is-locked" type="button" data-tool="vortex" aria-label="Wirbelwerfer (3)">
+                <span class="hud-slot-key">3</span>
+                <span class="hud-slot-ico" data-icon="vortex"></span>
+                <span class="hud-slot-name">Wirbel</span>
+                <span class="hud-slot-lock" data-icon="lock"></span>
+              </button>
+              <button class="hud-slot" type="button" data-tool="hammer" aria-label="Hammer (4)">
+                <span class="hud-slot-key">4</span>
                 <span class="hud-slot-ico" data-icon="hammer"></span>
                 <span class="hud-slot-name">Bauen</span>
               </button>
@@ -179,7 +184,7 @@
           <div class="touch-stick" id="touch-stick"><div class="touch-knob" id="touch-knob"></div></div>
           <div class="touch-buttons">
             <button id="touch-use" class="touch-btn small" type="button">Nutzen</button>
-            <button id="touch-tool" class="touch-btn small" type="button">Hammer</button>
+            <button id="touch-tool" class="touch-btn small" type="button">Sauger</button>
             <button id="touch-build" class="touch-btn small" type="button">Bauen</button>
             <button id="touch-action" class="touch-btn primary" type="button">Saugen</button>
           </div>
@@ -371,12 +376,12 @@
             <div class="cut-card-inner">
               <header class="wb-head">
                 <div id="terminal-tabs" class="cat-tabs" role="tablist" aria-label="Kategorien"></div>
-                <span class="wb-count" id="terminal-count">INSTALLIERT 0 / 24</span>
               </header>
               <div class="wb-title">
                 <h2>Upgrade-Terminal</h2>
                 <span class="wb-title-rule"></span>
                 <span class="wb-meta">VENUS SWEEPERS · SOL 03</span>
+                <span class="wb-count" id="terminal-count">INSTALLIERT 0 / 50</span>
               </div>
               <div id="terminal-list" class="wb-list" role="listbox" aria-label="Upgrades"></div>
               <footer class="wb-foot keyhints">
@@ -404,12 +409,12 @@
             <div class="cut-card-inner">
               <header class="wb-head">
                 <div id="build-tabs" class="cat-tabs" role="tablist" aria-label="Kategorien"></div>
-                <span class="wb-count" id="build-count">GEBAUT 0</span>
               </header>
               <div class="wb-title">
                 <h2>Baumenü</h2>
                 <span class="wb-title-rule"></span>
                 <span class="wb-meta">SEKTOR 03 · BASISLAGER</span>
+                <span class="wb-count" id="build-count">GEBAUT 0</span>
               </div>
               <div id="build-list" class="wb-list" role="listbox" aria-label="Bauoptionen"></div>
               <footer class="wb-foot keyhints">
@@ -437,12 +442,12 @@
             <div class="cut-card-inner">
               <header class="wb-head">
                 <div id="garage-tabs" class="cat-tabs" role="tablist" aria-label="Garage"></div>
-                <span class="wb-count" id="garage-count">IM HANGAR 1 / 5</span>
               </header>
               <div class="wb-title">
                 <h2 id="garage-title">Garage</h2>
                 <span class="wb-title-rule"></span>
                 <span class="wb-meta">FAHRZEUGE · UPGRADES</span>
+                <span class="wb-count" id="garage-count">IM HANGAR 0 / 5</span>
               </div>
               <div id="garage-list" class="wb-list" role="listbox" aria-label="Fahrzeuge und Upgrades"></div>
               <footer class="wb-foot keyhints">
