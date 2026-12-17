@@ -1,0 +1,39 @@
+name: Deploy Dustronauts build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download build archive
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/site.tgz "https://tmpfiles.org/dl/wUAyGt6wDAOv/vsw-site.tgz"
+          echo "575834cd9381a7826bb2f0491a8cf404d6dccdf809045b1e12e1b5fa50d28b64  /tmp/site.tgz" | sha256sum -c -
+      - name: Extract and replace site
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/site && mkdir -p /tmp/site
+          tar xzf /tmp/site.tgz -C /tmp/site
+          rm -rf assets index.html index-2d.html index-3d.html favicon.svg README.md
+          cp -r /tmp/site/dist/. .
+          cp /tmp/site/README.md README.md
+          ls -la
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Deploy Dustronauts wide suction build [skip ci]" || echo "No changes"
+          git push
