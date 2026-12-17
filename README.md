@@ -6,7 +6,7 @@
 
 ## Spielschleife
 
-1. **Saugen** – `LMT` halten und mit dem Saugkopf über staubigen Boden laufen; er zieht eine saubere Bahn. Der Tank fasst zu Beginn 40 kg.
+1. **Saugen** – `LMT` halten und mit dem breiten Saugschieber über staubigen Boden laufen; er zieht eine gerade, rechteckige Bahn (2,6 m breit, mit Upgrades bis über 4 m) mit klaren Kanten frei. Der Tank fasst zu Beginn 40 kg.
 2. **Hexagone** – große Hexagone auf dem Boden (ca. 22 m breit) bringen eine Credit-Prämie, sobald sie ganz leergesaugt sind. Die Prämie steigt von Gebiet zu Gebiet (×1,00 bis ×2,60).
 3. **Tank entleeren** – am Sammel-Depot in Atla mit `E` den Tank direkt in den Behälter (120 kg) füllen.
 4. **Fracht starten** – ist der Behälter voll, startet `E` die Frachtkapsel und zahlt den Frachtwert in Credits aus.
